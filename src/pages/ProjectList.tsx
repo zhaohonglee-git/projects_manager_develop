@@ -56,7 +56,6 @@ const ProjectList: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [form] = Form.useForm();
-  const [editForm] = Form.useForm();
   const [weeklyProgress, setWeeklyProgress] = useState<Record<string, boolean>>({});
   const [showOnlyWeeklyProgress, setShowOnlyWeeklyProgress] = useState(false);
 
@@ -111,27 +110,17 @@ const ProjectList: React.FC = () => {
     }
   };
 
-  const handleEdit = async (values: any) => {
-    if (!editingProject) return;
-
+  const handleEditSubmit = async (values: CreateProjectRequest) => {
     try {
-      const updateData = {
-        name: values.name,
-        description: values.description,
-        status: values.status,
-        priority: values.priority,
-        startDate: values.dateRange?.[0]?.toISOString(),
-        endDate: values.dateRange?.[1]?.toISOString(),
-
-      };
-
-      await updateProject(editingProject.id, updateData);
-      message.success('项目更新成功！');
-      setEditModalVisible(false);
-      setEditingProject(null);
-      editForm.resetFields();
-    } catch (error: any) {
-      message.error(error.message);
+      if (editingProject) {
+        await updateProject(editingProject.id, values);
+        message.success('项目更新成功');
+        setEditModalVisible(false);
+        setEditingProject(null);
+        fetchProjects();
+      }
+    } catch (error) {
+      message.error('更新项目失败');
     }
   };
 
@@ -155,17 +144,6 @@ const ProjectList: React.FC = () => {
 
   const openEditModal = (project: Project) => {
     setEditingProject(project);
-    editForm.setFieldsValue({
-      name: project.name,
-      description: project.description,
-      status: project.status,
-      priority: project.priority,
-
-      dateRange: project.startDate && project.endDate ? [
-        dayjs(project.startDate),
-        dayjs(project.endDate),
-      ] : undefined,
-    });
     setEditModalVisible(true);
   };
 
@@ -443,81 +421,43 @@ const ProjectList: React.FC = () => {
         onCancel={() => {
           setEditModalVisible(false);
           setEditingProject(null);
-          editForm.resetFields();
         }}
         footer={null}
-        width={600}
+        width={1000}
+        destroyOnClose
       >
-        <Form
-          form={editForm}
-          layout="vertical"
-          onFinish={handleEdit}
-        >
-          <Form.Item
-            name="name"
-            label="项目名称"
-            rules={[{ required: true, message: '请输入项目名称' }]}
-          >
-            <Input placeholder="请输入项目名称" />
-          </Form.Item>
-
-          <Form.Item
-            name="description"
-            label="项目描述"
-          >
-            <TextArea rows={3} placeholder="请输入项目描述" />
-          </Form.Item>
-
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="status"
-                label="项目状态"
-              >
-                <Select>
-                  <Option value={ProjectStatus.LV2}>Lv2</Option>
-                  <Option value={ProjectStatus.LV3}>Lv3</Option>
-                  <Option value={ProjectStatus.LV4}>Lv4</Option>
-                  <Option value={ProjectStatus.LV5}>Lv5</Option>
-                  <Option value={ProjectStatus.LV6}>Lv6</Option>
-                  <Option value={ProjectStatus.LV7}>Lv7</Option>
-                  <Option value={ProjectStatus.LV8}>Lv8</Option>
-                  <Option value={ProjectStatus.LV9}>Lv9</Option>
-                </Select>
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item
-                name="priority"
-                label="优先级"
-              >
-                <Select>
-                  <Option value={Priority.LOW}>低</Option>
-                  <Option value={Priority.MEDIUM}>中</Option>
-                  <Option value={Priority.HIGH}>高</Option>
-                  <Option value={Priority.URGENT}>紧急</Option>
-                </Select>
-              </Form.Item>
-            </Col>
-          </Row>
-
-
-
-          <Form.Item className="mb-0 text-right">
-            <Space>
-              <Button onClick={() => {
-                setEditModalVisible(false);
-                setEditingProject(null);
-                editForm.resetFields();
-              }}>
-                取消
-              </Button>
-              <Button type="primary" htmlType="submit">
-                保存
-              </Button>
-            </Space>
-          </Form.Item>
-        </Form>
+        {editingProject && (
+          <ProjectForm
+            onSubmit={handleEditSubmit}
+            onCancel={() => {
+              setEditModalVisible(false);
+              setEditingProject(null);
+            }}
+            loading={isLoading}
+            isEdit={true}
+            initialValues={{
+              name: editingProject.name,
+              description: editingProject.description,
+              projectIntro: editingProject.projectIntro,
+              supportTime: editingProject.supportTime,
+              budget: editingProject.budget,
+              projectManagerId: editingProject.projectManagerId,
+              marketStaffId: editingProject.marketStaffId,
+              status: editingProject.status,
+              priority: editingProject.priority,
+              projectOwnership: editingProject.projectOwnership,
+              materialCost: editingProject.materialCost,
+              deliveryCost: editingProject.deliveryCost,
+              contractAmount: editingProject.contractAmount,
+              grossProfit: editingProject.grossProfit,
+              grossProfitRate: editingProject.grossProfitRate,
+              firstStageTeam: editingProject.firstStageTeam || [],
+              secondStageTeam: editingProject.secondStageTeam || [],
+              thirdStageTeam: editingProject.thirdStageTeam || [],
+            }}
+            users={users}
+          />
+        )}
       </Modal>
     </div>
   );

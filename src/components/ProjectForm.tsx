@@ -28,6 +28,7 @@ interface ProjectFormProps {
   loading?: boolean;
   initialValues?: Partial<CreateProjectRequest>;
   users?: User[]; // 用于选择项目经理和市场人员
+  isEdit?: boolean; // 是否为编辑模式
 }
 
 const ProjectForm: React.FC<ProjectFormProps> = ({
@@ -36,6 +37,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
   loading = false,
   initialValues,
   users = [],
+  isEdit = false,
 }) => {
   const [form] = Form.useForm();
   const [activeTab, setActiveTab] = useState('basic');
@@ -150,7 +152,8 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
         </div>
       ),
     },
-    {
+    // 只在非编辑模式下显示项目推动汇报
+    ...(!isEdit ? [{
       key: 'progress',
       label: '项目推动汇报',
       children: (
@@ -233,7 +236,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
           </Form.Item>
         </div>
       ),
-    },
+    }] : []),
 
      {
        key: 'financial',
@@ -523,7 +526,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
             取消
           </Button>
           <Button type="primary" htmlType="submit" loading={loading}>
-            创建项目
+            {isEdit ? '保存修改' : '创建项目'}
           </Button>
         </Space>
       </Form.Item>

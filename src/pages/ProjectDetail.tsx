@@ -35,7 +35,9 @@ import {
 import { useParams, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { useProjectStore } from '../store/projectStore';
-import { Project, ProjectStatus, Priority } from '../types';
+import { userService } from '../services/userService';
+import { Project, ProjectStatus, Priority, User } from '../types';
+import ProjectForm from '../components/ProjectForm';
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -50,39 +52,45 @@ const ProjectDetail: React.FC = () => {
     fetchProject,
     updateProject,
     deleteProject,
-
     clearCurrentProject,
   } = useProjectStore();
+  
+  const [users, setUsers] = useState<User[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(false);
 
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [form] = Form.useForm();
+
+  const loadUsers = async () => {
+    try {
+      setLoadingUsers(true);
+      const userList = await userService.getUsers();
+      setUsers(userList);
+    } catch (error) {
+      console.error('Failed to load users:', error);
+      message.error('获取用户列表失败');
+    } finally {
+      setLoadingUsers(false);
+    }
+  };
 
   useEffect(() => {
     if (id) {
       fetchProject(id);
     }
+    loadUsers();
     return () => {
       clearCurrentProject();
     };
-  }, [id]);
+  }, [id, fetchProject]);
 
   const handleEdit = async (values: any) => {
     if (!currentProject) return;
 
     try {
-      const updateData = {
-        name: values.name,
-        description: values.description,
-        status: values.status,
-        priority: values.priority,
-        startDate: values.dateRange?.[0]?.toISOString(),
-        endDate: values.dateRange?.[1]?.toISOString(),
-      };
-
-      await updateProject(currentProject.id, updateData);
+      await updateProject(currentProject.id, values);
       message.success('项目更新成功！');
       setEditModalVisible(false);
-      form.resetFields();
     } catch (error: any) {
       message.error(error.message);
     }
@@ -455,87 +463,40 @@ const ProjectDetail: React.FC = () => {
       <Modal
         title="编辑项目"
         open={editModalVisible}
-        onCancel={() => {
-          setEditModalVisible(false);
-          form.resetFields();
-        }}
+        onCancel={() => setEditModalVisible(false)}
         footer={null}
-        width={600}
+        width={1000}
+        destroyOnClose
       >
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleEdit}
-        >
-          <Form.Item
-            name="name"
-            label="项目名称"
-            rules={[{ required: true, message: '请输入项目名称' }]}
-          >
-            <Input placeholder="请输入项目名称" />
-          </Form.Item>
-
-          <Form.Item
-            name="description"
-            label="项目描述"
-          >
-            <TextArea rows={3} placeholder="请输入项目描述" />
-          </Form.Item>
-
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="status"
-                label="项目状态"
-              >
-                <Select>
-                  <Option value={ProjectStatus.LV2}>Lv2</Option>
-                  <Option value={ProjectStatus.LV3}>Lv3</Option>
-                  <Option value={ProjectStatus.LV4}>Lv4</Option>
-                  <Option value={ProjectStatus.LV5}>Lv5</Option>
-                  <Option value={ProjectStatus.LV6}>Lv6</Option>
-                  <Option value={ProjectStatus.LV7}>Lv7</Option>
-                  <Option value={ProjectStatus.LV8}>Lv8</Option>
-                  <Option value={ProjectStatus.LV9}>Lv9</Option>
-                </Select>
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item
-                name="priority"
-                label="优先级"
-              >
-                <Select>
-                  <Option value={Priority.LOW}>低</Option>
-                  <Option value={Priority.MEDIUM}>中</Option>
-                  <Option value={Priority.HIGH}>高</Option>
-                  <Option value={Priority.URGENT}>紧急</Option>
-                </Select>
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Form.Item
-            name="dateRange"
-            label="项目周期"
-          >
-            <RangePicker className="w-full" />
-          </Form.Item>
-
-          <Form.Item className="mb-0 text-right">
-            <Space>
-              <Button onClick={() => {
-                setEditModalVisible(false);
-                form.resetFields();
-              }}>
-                取消
-              </Button>
-              <Button type="primary" htmlType="submit">
-                保存
-              </Button>
-            </Space>
-          </Form.Item>
-        </Form>
+        {currentProject && (
+            <ProjectForm
+              onSubmit={handleEdit}
+              onCancel={() => setEditModalVisible(false)}
+              loading={isLoading}
+              isEdit={true}
+              initialValues={{
+                name: currentProject.name,
+                description: currentProject.description,
+                projectIntro: currentProject.projectIntro,
+                supportTime: currentProject.supportTime,
+                budget: currentProject.budget,
+                projectManagerId: currentProject.projectManagerId,
+                marketStaffId: currentProject.marketStaffId,
+                status: currentProject.status,
+                priority: currentProject.priority,
+                projectOwnership: currentProject.projectOwnership,
+                materialCost: currentProject.materialCost,
+                deliveryCost: currentProject.deliveryCost,
+                contractAmount: currentProject.contractAmount,
+                grossProfit: currentProject.grossProfit,
+                grossProfitRate: currentProject.grossProfitRate,
+                firstStageTeam: currentProject.firstStageTeam || [],
+                secondStageTeam: currentProject.secondStageTeam || [],
+                thirdStageTeam: currentProject.thirdStageTeam || []
+              }}
+              users={users}
+            />
+          )}
       </Modal>
 
 
