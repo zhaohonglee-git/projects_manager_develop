@@ -58,7 +58,10 @@ export interface Project {
   weeklyWork?: string;            // 本周工作
   nextWeekPlan?: string;          // 下周项目推动工作简报
   
-
+  // 团队分工
+  firstStageTeam?: TeamMember[];  // 第一阶段团队
+  secondStageTeam?: TeamMember[]; // 第二阶段团队
+  thirdStageTeam?: TeamMember[];  // 第三阶段团队
   
   createdAt: string;
   updatedAt: string;
@@ -140,6 +143,10 @@ export interface CreateProjectRequest {
   weeklyWork?: string;
   nextWeekPlan?: string;
   
+  // 团队分工
+  firstStageTeam?: TeamMember[];
+  secondStageTeam?: TeamMember[];
+  thirdStageTeam?: TeamMember[];
 
 }
 

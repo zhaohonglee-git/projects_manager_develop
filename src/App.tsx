@@ -8,6 +8,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import ProjectList from './pages/ProjectList';
 import ProjectDetail from './pages/ProjectDetail';
+import ProjectProgressReport from './pages/ProjectProgressReport';
 import Profile from './pages/Profile';
 import './App.css';
 
@@ -56,6 +57,7 @@ function App() {
                     <Route path="/dashboard" element={<Dashboard />} />
                     <Route path="/projects" element={<ProjectList />} />
                     <Route path="/projects/:id" element={<ProjectDetail />} />
+                    <Route path="/projects/:id/progress-report" element={<ProjectProgressReport />} />
                     <Route path="/profile" element={<Profile />} />
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>

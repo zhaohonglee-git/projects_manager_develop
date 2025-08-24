@@ -3,27 +3,33 @@ import {
   Card,
   Descriptions,
   Tag,
-  Progress,
   Button,
   Space,
+  Row,
+  Col,
+  Progress,
+  Statistic,
   Modal,
   Form,
   Input,
   Select,
   DatePicker,
-  Row,
-  Col,
+  InputNumber,
   message,
-  Spin,
   Divider,
-  Statistic,
+  Tabs,
+  Spin,
 } from 'antd';
 import {
   EditOutlined,
   DeleteOutlined,
   ArrowLeftOutlined,
-  CalendarOutlined,
+  InfoCircleOutlined,
+  BarChartOutlined,
+  TeamOutlined,
+  DollarOutlined,
   UserOutlined,
+  CalendarOutlined,
   FlagOutlined,
 } from '@ant-design/icons';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -134,13 +140,9 @@ const ProjectDetail: React.FC = () => {
     setEditModalVisible(true);
   };
 
-  const openProgressModal = () => {
+  const openProgressReportPage = () => {
     if (!currentProject) return;
-
-    progressForm.setFieldsValue({
-      progress: currentProject.progress,
-    });
-    setProgressModalVisible(true);
+    navigate(`/projects/${currentProject.id}/progress-report`);
   };
 
   const getStatusColor = (status: ProjectStatus) => {
@@ -255,218 +257,197 @@ const ProjectDetail: React.FC = () => {
               <Button
                 icon={<EditOutlined />}
                 onClick={openEditModal}
-              >
-                编辑项目
-              </Button>
+              >编辑项目</Button>
               <Button
                 type="primary"
-                onClick={openProgressModal}
-              >
-                更新进度
-              </Button>
+                onClick={openProgressReportPage}
+              >项目推动简报</Button>
               <Button
                 danger
                 icon={<DeleteOutlined />}
                 onClick={handleDelete}
-              >
-                删除项目
-              </Button>
+              >删除项目</Button>
             </Space>
           </Col>
         </Row>
       </div>
 
-      <Row gutter={24}>
-        {/* 左侧主要信息 */}
-        <Col span={16}>
-          {/* 基本信息 */}
-          <Card title="基本信息" className="mb-6">
-            <Descriptions column={2} bordered>
-              <Descriptions.Item label="项目名称" span={2}>
-                {currentProject.name}
-              </Descriptions.Item>
-              <Descriptions.Item label="项目简介" span={2}>
-                {currentProject.description || '暂无简介'}
-              </Descriptions.Item>
-              <Descriptions.Item label="项目状态">
-                <Tag color={getStatusColor(currentProject.status)}>
-                  {getStatusText(currentProject.status)}
-                </Tag>
-              </Descriptions.Item>
-              <Descriptions.Item label="优先级">
-                <Tag color={getPriorityColor(currentProject.priority)}>
-                  {getPriorityText(currentProject.priority)}
-                </Tag>
-              </Descriptions.Item>
-              <Descriptions.Item label="项目归属">
-                {currentProject.projectOwnership || '未设置'}
-              </Descriptions.Item>
-              <Descriptions.Item label="支持时间">
-                {currentProject.supportTime || '未设置'}
-              </Descriptions.Item>
-              <Descriptions.Item label="项目进度">
-                <Progress percent={currentProject.progress} />
-              </Descriptions.Item>
-              <Descriptions.Item label="项目所有者">
-                <Space>
-                  <UserOutlined />
-                  {currentProject.owner?.name || '未知用户'}
-                </Space>
-              </Descriptions.Item>
-            </Descriptions>
-          </Card>
-
-          {/* 人员信息 */}
-          <Card title="人员信息" className="mb-6">
-            <Descriptions column={2} bordered>
-              <Descriptions.Item label="项目经理">
-                {currentProject.projectManager?.name || '未指定'}
-              </Descriptions.Item>
-              <Descriptions.Item label="市场人员">
-                {currentProject.marketStaff?.name || '未指定'}
-              </Descriptions.Item>
-            </Descriptions>
-          </Card>
-
-          {/* 财务信息 */}
-          <Card title="财务信息" className="mb-6">
-            <Descriptions column={2} bordered>
-              <Descriptions.Item label="合同金额">
-                {currentProject.contractAmount ? `¥${currentProject.contractAmount.toLocaleString()}` : '未设置'}
-              </Descriptions.Item>
-              <Descriptions.Item label="物料成本">
-                {currentProject.materialCost ? `¥${currentProject.materialCost.toLocaleString()}` : '未设置'}
-              </Descriptions.Item>
-              <Descriptions.Item label="交付成本">
-                {currentProject.deliveryCost ? `¥${currentProject.deliveryCost.toLocaleString()}` : '未设置'}
-              </Descriptions.Item>
-              <Descriptions.Item label="毛利">
-                {currentProject.grossProfit ? `¥${currentProject.grossProfit.toLocaleString()}` : '未设置'}
-              </Descriptions.Item>
-              <Descriptions.Item label="毛利率" span={2}>
-                 {currentProject.grossProfitRate ? (
-                   <span style={{ color: currentProject.grossProfitRate >= 20 ? '#52c41a' : currentProject.grossProfitRate >= 10 ? '#faad14' : '#ff4d4f' }}>
-                     {currentProject.grossProfitRate?.toFixed(2) || '0.00'}%
-                   </span>
-                 ) : '未设置'}
-               </Descriptions.Item>
-            </Descriptions>
-          </Card>
-
-          {/* 时间信息 */}
-          <Card title="时间信息" className="mb-6">
-            <Descriptions column={2} bordered>
-              <Descriptions.Item label="开始时间">
-                {currentProject.startDate
-                  ? dayjs(currentProject.startDate).format('YYYY-MM-DD')
-                  : '未设置'}
-              </Descriptions.Item>
-              <Descriptions.Item label="结束时间">
-                {currentProject.endDate
-                  ? dayjs(currentProject.endDate).format('YYYY-MM-DD')
-                  : '未设置'}
-              </Descriptions.Item>
-              <Descriptions.Item label="创建时间">
-                {dayjs(currentProject.createdAt).format('YYYY-MM-DD HH:mm')}
-              </Descriptions.Item>
-              <Descriptions.Item label="最后更新">
-                {dayjs(currentProject.updatedAt).format('YYYY-MM-DD HH:mm')}
-              </Descriptions.Item>
-            </Descriptions>
-          </Card>
-
-          {/* 进度管理 */}
-          <Card title="进度管理" className="mb-6">
-            <Descriptions column={1} bordered>
-              <Descriptions.Item label="里程碑事件">
-                <div className="whitespace-pre-wrap">
-                  {currentProject.milestones || '暂无里程碑事件'}
+      {/* 主要内容区域 */}
+      <Card>
+        <Tabs
+          defaultActiveKey="basic"
+          items={[
+            {
+              key: 'basic',
+              label: (
+                <span>
+                  <InfoCircleOutlined />
+                  项目基础信息
+                </span>
+              ),
+              children: (
+                <div className="p-4">
+                  <Descriptions column={2} bordered>
+                    <Descriptions.Item label="项目名称" span={2}>
+                      <strong>{currentProject.name}</strong>
+                    </Descriptions.Item>
+                    <Descriptions.Item label="金额">
+                      {currentProject.contractAmount ? `¥${currentProject.contractAmount.toLocaleString()}` : '未设置'}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="项目简介" span={2}>
+                      {currentProject.description || '暂无项目简介'}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="项目经理">
+                      {currentProject.projectManager?.name || '未指定'}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="市场人员">
+                      {currentProject.marketStaff?.name || '未指定'}
+                    </Descriptions.Item>
+                  </Descriptions>
                 </div>
-              </Descriptions.Item>
-              <Descriptions.Item label="本周工作">
-                <div className="whitespace-pre-wrap">
-                  {currentProject.weeklyWork || '暂无本周工作记录'}
+              ),
+            },
+            {
+              key: 'progress',
+              label: (
+                <span>
+                  <BarChartOutlined />
+                  项目推动汇报
+                </span>
+              ),
+              children: (
+                <div className="p-4">
+                  <Descriptions column={1} bordered>
+                    <Descriptions.Item label="项目状态">
+                      <Tag color={getStatusColor(currentProject.status)}>
+                        {getStatusText(currentProject.status)}
+                      </Tag>
+                    </Descriptions.Item>
+                    <Descriptions.Item label="项目优先级">
+                      <Tag color={getPriorityColor(currentProject.priority)}>
+                        {getPriorityText(currentProject.priority)}
+                      </Tag>
+                    </Descriptions.Item>
+                    <Descriptions.Item label="项目归属">
+                      {currentProject.projectOwnership || '未设置'}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="里程碑事件">
+                      <div className="whitespace-pre-wrap min-h-[60px] p-2 bg-gray-50 rounded">
+                        {currentProject.milestones || '暂无里程碑事件'}
+                      </div>
+                    </Descriptions.Item>
+                    <Descriptions.Item label="本周工作">
+                      <div className="whitespace-pre-wrap min-h-[60px] p-2 bg-gray-50 rounded">
+                        {currentProject.weeklyWork || '暂无本周工作记录'}
+                      </div>
+                    </Descriptions.Item>
+                    <Descriptions.Item label="下周工作计划">
+                      <div className="whitespace-pre-wrap min-h-[60px] p-2 bg-gray-50 rounded">
+                        {currentProject.nextWeekPlan || '暂无下周工作计划'}
+                      </div>
+                    </Descriptions.Item>
+                  </Descriptions>
                 </div>
-              </Descriptions.Item>
-              <Descriptions.Item label="下周项目推动工作简报">
-                <div className="whitespace-pre-wrap">
-                  {currentProject.nextWeekPlan || '暂无下周工作计划'}
+              ),
+            },
+            {
+              key: 'team',
+              label: (
+                <span>
+                  <TeamOutlined />
+                  团队分工
+                </span>
+              ),
+              children: (
+                <div className="p-4">
+                  <div className="space-y-6">
+                    {/* 第一阶段团队 */}
+                    <Card title="第一阶段团队" size="small">
+                      <Descriptions column={1} size="small">
+                        <Descriptions.Item label="团队成员">
+                          {currentProject.firstStageTeam?.map((member: any, index: number) => (
+                            <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
+                              <div><strong>成员:</strong> {member.userId || '未指定'}</div>
+                              <div><strong>角色:</strong> {member.role || '未指定'}</div>
+                              <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
+                            </div>
+                          )) || '暂无团队成员'}
+                        </Descriptions.Item>
+                      </Descriptions>
+                    </Card>
+                    
+                    {/* 第二阶段团队 */}
+                    <Card title="第二阶段团队" size="small">
+                      <Descriptions column={1} size="small">
+                        <Descriptions.Item label="团队成员">
+                          {currentProject.secondStageTeam?.map((member: any, index: number) => (
+                            <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
+                              <div><strong>成员:</strong> {member.userId || '未指定'}</div>
+                              <div><strong>角色:</strong> {member.role || '未指定'}</div>
+                              <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
+                            </div>
+                          )) || '暂无团队成员'}
+                        </Descriptions.Item>
+                      </Descriptions>
+                    </Card>
+                    
+                    {/* 第三阶段团队 */}
+                    <Card title="第三阶段团队" size="small">
+                      <Descriptions column={1} size="small">
+                        <Descriptions.Item label="团队成员">
+                          {currentProject.thirdStageTeam?.map((member: any, index: number) => (
+                            <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
+                              <div><strong>成员:</strong> {member.userId || '未指定'}</div>
+                              <div><strong>角色:</strong> {member.role || '未指定'}</div>
+                              <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
+                            </div>
+                          )) || '暂无团队成员'}
+                        </Descriptions.Item>
+                      </Descriptions>
+                    </Card>
+                  </div>
                 </div>
-              </Descriptions.Item>
-            </Descriptions>
-          </Card>
+              ),
+            },
+            {
+              key: 'economics',
+              label: (
+                <span>
+                  <DollarOutlined />
+                  经济测算
+                </span>
+              ),
+              children: (
+                <div className="p-4">
+                  <Descriptions column={2} bordered>
+                    <Descriptions.Item label="物料成本">
+                      {currentProject.materialCost ? `¥${currentProject.materialCost.toLocaleString()}` : '未设置'}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="交付成本">
+                      {currentProject.deliveryCost ? `¥${currentProject.deliveryCost.toLocaleString()}` : '未设置'}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="合同金额">
+                      {currentProject.contractAmount ? `¥${currentProject.contractAmount.toLocaleString()}` : '未设置'}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="毛利">
+                      {currentProject.grossProfit ? `¥${currentProject.grossProfit.toLocaleString()}` : '未设置'}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="毛利率">
+                      {currentProject.grossProfitRate ? (
+                        <span style={{ color: currentProject.grossProfitRate >= 20 ? '#52c41a' : currentProject.grossProfitRate >= 10 ? '#faad14' : '#ff4d4f' }}>
+                          {currentProject.grossProfitRate?.toFixed(2) || '0.00'}%
+                        </span>
+                      ) : '未设置'}
+                    </Descriptions.Item>
+                  </Descriptions>
+                </div>
+              ),
+            },
+          ]}
+        />
+        
 
-
-        </Col>
-
-        {/* 右侧统计信息 */}
-        <Col span={8}>
-          <Card title="项目统计" className="mb-6">
-            <Row gutter={16}>
-              <Col span={24} className="mb-4">
-                <Statistic
-                  title="项目进度"
-                  value={currentProject.progress}
-                  suffix="%"
-                  prefix={<FlagOutlined />}
-                />
-              </Col>
-              {projectDuration && (
-                <Col span={24} className="mb-4">
-                  <Statistic
-                    title="项目周期"
-                    value={projectDuration}
-                    suffix="天"
-                    prefix={<CalendarOutlined />}
-                  />
-                </Col>
-              )}
-              {daysRemaining !== null && (
-                <Col span={24} className="mb-4">
-                  <Statistic
-                    title={daysRemaining >= 0 ? '剩余天数' : '已超期'}
-                    value={Math.abs(daysRemaining)}
-                    suffix="天"
-                    prefix={<CalendarOutlined />}
-                    valueStyle={{
-                      color: daysRemaining >= 0 ? '#3f8600' : '#cf1322',
-                    }}
-                  />
-                </Col>
-              )}
-            </Row>
-          </Card>
-
-          {/* 快速操作 */}
-          <Card title="快速操作">
-            <Space direction="vertical" className="w-full">
-              <Button
-                type="primary"
-                block
-                icon={<EditOutlined />}
-                onClick={openEditModal}
-              >
-                编辑项目信息
-              </Button>
-              <Button
-                block
-                onClick={openProgressModal}
-              >
-                更新项目进度
-              </Button>
-              <Divider className="my-3" />
-              <Button
-                danger
-                block
-                icon={<DeleteOutlined />}
-                onClick={handleDelete}
-              >
-                删除项目
-              </Button>
-            </Space>
-          </Card>
-        </Col>
-      </Row>
+      </Card>
 
       {/* 编辑项目模态框 */}
       <Modal
