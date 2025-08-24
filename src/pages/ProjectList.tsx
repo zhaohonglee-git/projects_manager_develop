@@ -323,7 +323,7 @@ const ProjectList: React.FC = () => {
           </Row>
 
           <Row gutter={16} className="mb-4">
-            <Col span={8}>
+            <Col span={6}>
               <Input.Search
                 placeholder="搜索项目名称或描述"
                 allowClear
@@ -359,6 +359,19 @@ const ProjectList: React.FC = () => {
                 <Option value={Priority.MEDIUM}>中</Option>
                 <Option value={Priority.HIGH}>高</Option>
                 <Option value={Priority.URGENT}>紧急</Option>
+              </Select>
+            </Col>
+            <Col span={4}>
+              <Select
+                placeholder="项目经理筛选"
+                allowClear
+                onChange={(value) => handleFilterChange('projectManagerId', value)}
+                className="w-full"
+                loading={loadingUsers}
+              >
+                {users.map(user => (
+                  <Option key={user.id} value={user.id}>{user.name}</Option>
+                ))}
               </Select>
             </Col>
           </Row>

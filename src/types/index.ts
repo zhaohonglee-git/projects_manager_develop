@@ -177,6 +177,7 @@ export interface ProjectQueryParams {
   search?: string;
   status?: ProjectStatus;
   priority?: Priority;
+  projectManagerId?: string;
   sortBy?: 'name' | 'createdAt' | 'updatedAt' | 'priority' | 'status';
   sortOrder?: 'asc' | 'desc';
 }

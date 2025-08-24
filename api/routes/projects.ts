@@ -44,7 +44,7 @@ const updateProjectSchema = createProjectSchema.partial().omit({ name: true }); 
 // 获取所有项目
 router.get('/', authenticateToken, async (req: AuthRequest, res) => {
   try {
-    const { page = '1', limit = '10', status, priority, search } = req.query;
+    const { page = '1', limit = '10', status, priority, search, projectManagerId } = req.query;
     const pageNum = parseInt(page as string);
     const limitNum = parseInt(limit as string);
     const skip = (pageNum - 1) * limitNum;
@@ -63,6 +63,10 @@ router.get('/', authenticateToken, async (req: AuthRequest, res) => {
 
     if (priority) {
       where.priority = priority;
+    }
+
+    if (projectManagerId) {
+      where.projectManagerId = projectManagerId;
     }
 
     if (search) {
