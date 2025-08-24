@@ -20,6 +20,7 @@ import {
 import { useParams, useNavigate } from 'react-router-dom';
 import { useProjectStore } from '../store/projectStore';
 import { Project } from '../types';
+import { formatAmountToWan } from '../utils/formatAmount';
 
 const { TextArea } = Input;
 
@@ -155,7 +156,7 @@ const ProjectProgressReport: React.FC = () => {
             {currentProject.marketStaff?.name || '未指定'}
           </Descriptions.Item>
           <Descriptions.Item label="合同金额">
-            {currentProject.contractAmount ? `¥${currentProject.contractAmount.toLocaleString()}` : '未设置'}
+            {formatAmountToWan(currentProject.contractAmount)}
           </Descriptions.Item>
           <Descriptions.Item label="项目状态">
             {currentProject.status}
@@ -187,8 +188,8 @@ const ProjectProgressReport: React.FC = () => {
                   rows={4}
                   placeholder="请输入项目的重要里程碑事件..."
                   style={{
-                    backgroundColor: isEditing ? '#fff' : '#f5f5f5',
-                    border: isEditing ? '1px solid #d9d9d9' : '1px solid #f0f0f0'
+                    backgroundColor: isEditing ? '#e6f3ff' : '#cce7ff',
+                    border: isEditing ? '1px solid #1890ff' : '1px solid #69c0ff'
                   }}
                 />
               </Form.Item>
@@ -210,8 +211,8 @@ const ProjectProgressReport: React.FC = () => {
                   rows={6}
                   placeholder="请输入本周的工作内容和完成情况..."
                   style={{
-                    backgroundColor: isEditing ? '#fff' : '#f5f5f5',
-                    border: isEditing ? '1px solid #d9d9d9' : '1px solid #f0f0f0'
+                    backgroundColor: isEditing ? '#e6f3ff' : '#cce7ff',
+                    border: isEditing ? '1px solid #1890ff' : '1px solid #69c0ff'
                   }}
                 />
               </Form.Item>
@@ -228,8 +229,8 @@ const ProjectProgressReport: React.FC = () => {
                   rows={6}
                   placeholder="请输入下周的工作计划和目标..."
                   style={{
-                    backgroundColor: isEditing ? '#fff' : '#f5f5f5',
-                    border: isEditing ? '1px solid #d9d9d9' : '1px solid #f0f0f0'
+                    backgroundColor: isEditing ? '#e6f3ff' : '#cce7ff',
+                    border: isEditing ? '1px solid #1890ff' : '1px solid #69c0ff'
                   }}
                 />
               </Form.Item>

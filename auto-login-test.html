@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自动登录测试</title>
+</head>
+<body>
+    <h1>自动登录测试</h1>
+    <div id="status">正在执行自动登录...</div>
+    
+    <script>
+        async function autoLogin() {
+            const statusDiv = document.getElementById('status');
+            
+            try {
+                statusDiv.innerHTML = '正在登录...';
+                
+                // 模拟登录过程
+                const response = await fetch('http://localhost:3001/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@example.com',
+                        password: 'admin123'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    statusDiv.innerHTML = '登录成功，正在设置token...';
+                    
+                    // 将token存储到localStorage
+                    localStorage.setItem('token', data.data.token);
+                    localStorage.setItem('user', JSON.stringify(data.data.user));
+                    
+                    statusDiv.innerHTML = '登录完成，3秒后跳转到项目列表...';
+                    
+                    // 3秒后跳转到项目列表
+                    setTimeout(() => {
+                        window.location.href = 'http://localhost:5173/projects';
+                    }, 3000);
+                } else {
+                    statusDiv.innerHTML = '登录失败: ' + data.message;
+                }
+                
+            } catch (error) {
+                statusDiv.innerHTML = '登录过程中出错: ' + error.message;
+                console.error('登录错误:', error);
+            }
+        }
+        
+        // 页面加载后自动执行登录
+        window.onload = autoLogin;
+    </script>
+</body>
+</html>

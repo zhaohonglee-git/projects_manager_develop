@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>检查认证状态</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .status-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .status-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .warning { background-color: #fff3cd; color: #856404; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>认证状态检查</h1>
+    
+    <div class="status-card">
+        <h3>LocalStorage 内容</h3>
+        <div id="localStorage-content"></div>
+    </div>
+    
+    <div class="status-card">
+        <h3>API 测试</h3>
+        <button onclick="testAuthAPI()">测试 /auth/me</button>
+        <button onclick="testProjectsAPI()">测试 /projects</button>
+        <button onclick="performLogin()">执行登录</button>
+        <div id="api-results"></div>
+    </div>
+    
+    <div class="status-card">
+        <h3>操作</h3>
+        <button onclick="clearStorage()">清除 LocalStorage</button>
+        <button onclick="goToLogin()">跳转到登录页</button>
+        <button onclick="goToProjects()">跳转到项目列表</button>
+    </div>
+
+    <script>
+        function displayLocalStorage() {
+            const container = document.getElementById('localStorage-content');
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            let html = '';
+            
+            if (token) {
+                html += `<div class="status-item success">Token: ${token.substring(0, 50)}...</div>`;
+            } else {
+                html += `<div class="status-item error">Token: 未找到</div>`;
+            }
+            
+            if (user) {
+                try {
+                    const userObj = JSON.parse(user);
+                    html += `<div class="status-item success">User: ${JSON.stringify(userObj, null, 2)}</div>`;
+                } catch (e) {
+                    html += `<div class="status-item error">User: 解析失败 - ${user}</div>`;
+                }
+            } else {
+                html += `<div class="status-item error">User: 未找到</div>`;
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        async function testAuthAPI() {
+            const resultsDiv = document.getElementById('api-results');
+            const token = localStorage.getItem('token');
+            
+            if (!token) {
+                resultsDiv.innerHTML = '<div class="status-item error">/auth/me: 没有token</div>';
+                return;
+            }
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/auth/me', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultsDiv.innerHTML = `<div class="status-item success">/auth/me: 成功 - ${JSON.stringify(data, null, 2)}</div>`;
+                } else {
+                    resultsDiv.innerHTML = `<div class="status-item error">/auth/me: 失败 (${response.status}) - ${JSON.stringify(data, null, 2)}</div>`;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="status-item error">/auth/me: 网络错误 - ${error.message}</div>`;
+            }
+        }
+        
+        async function testProjectsAPI() {
+            const resultsDiv = document.getElementById('api-results');
+            const token = localStorage.getItem('token');
+            
+            if (!token) {
+                resultsDiv.innerHTML = '<div class="status-item error">/projects: 没有token</div>';
+                return;
+            }
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/projects', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultsDiv.innerHTML = `<div class="status-item success">/projects: 成功 - 找到 ${data.data?.projects?.length || 0} 个项目</div>`;
+                } else {
+                    resultsDiv.innerHTML = `<div class="status-item error">/projects: 失败 (${response.status}) - ${JSON.stringify(data, null, 2)}</div>`;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="status-item error">/projects: 网络错误 - ${error.message}</div>`;
+            }
+        }
+        
+        async function performLogin() {
+            const resultsDiv = document.getElementById('api-results');
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@example.com',
+                        password: 'admin123'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    localStorage.setItem('token', data.data.token);
+                    localStorage.setItem('user', JSON.stringify(data.data.user));
+                    resultsDiv.innerHTML = '<div class="status-item success">登录成功！已保存token和用户信息</div>';
+                    displayLocalStorage();
+                } else {
+                    resultsDiv.innerHTML = `<div class="status-item error">登录失败: ${JSON.stringify(data, null, 2)}</div>`;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="status-item error">登录错误: ${error.message}</div>`;
+            }
+        }
+        
+        function clearStorage() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            displayLocalStorage();
+            document.getElementById('api-results').innerHTML = '<div class="status-item warning">LocalStorage已清除</div>';
+        }
+        
+        function goToLogin() {
+            window.location.href = 'http://localhost:5173/login';
+        }
+        
+        function goToProjects() {
+            window.location.href = 'http://localhost:5173/projects';
+        }
+        
+        // 页面加载时显示当前状态
+        displayLocalStorage();
+    </script>
+</body>
+</html>

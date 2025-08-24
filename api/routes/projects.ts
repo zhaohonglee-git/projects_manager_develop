@@ -8,38 +8,65 @@ const router = Router();
 // 验证schemas
 const createProjectSchema = z.object({
   name: z.string().min(1, 'Project name is required'),
-  description: z.string().optional(),
-  status: z.enum(['LV2', 'LV3', 'LV4', 'LV5', 'LV6', 'LV7', 'LV8', 'LV9']).optional(),
+  description: z.string().nullable().optional(),
+  status: z.enum(['LV1', 'LV2', 'LV3', 'LV4', 'LV5', 'LV6', 'LV7', 'LV8', 'LV9']).optional(),
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).optional(),
-  startDate: z.string().optional(),
-  endDate: z.string().optional(),
+  startDate: z.string().nullable().optional(),
+  endDate: z.string().nullable().optional(),
   
   // 项目基础信息
-  budget: z.number().optional(), // 金额（万元）
-  projectIntro: z.string().optional(), // 项目简介
-  projectManagerId: z.string().optional(), // 项目经理
-  marketStaffId: z.string().optional(), // 市场人员
+  budget: z.number().nullable().optional(), // 金额（万元）
+  projectIntro: z.string().nullable().optional(), // 项目简介
+  projectManagerId: z.string().nullable().optional(), // 项目经理
+  marketStaffId: z.string().nullable().optional(), // 市场人员
   
   // 项目推动汇报
-  projectOwnership: z.enum(['EQUIPMENT_SALES', 'OPERATION', 'INDUSTRY_SERVICE']).optional(), // 项目归属
-  milestones: z.string().optional(), // 里程碑事件
-  weeklyWork: z.string().optional(), // 本周工作
-  nextWeekPlan: z.string().optional(), // 下周工作计划
-  
-
+  projectOwnership: z.enum(['EQUIPMENT_SALES', 'OPERATION', 'INDUSTRY_SERVICE']).nullable().optional(), // 项目归属
+  milestones: z.string().nullable().optional(), // 里程碑事件
+  weeklyWork: z.string().nullable().optional(), // 本周工作
+  nextWeekPlan: z.string().nullable().optional(), // 下周工作计划
   
   // 经济测算
-  materialCost: z.number().optional(), // 物料成本（万元）
-  deliveryCost: z.number().optional(), // 交付成本（万元）
-  contractAmount: z.number().optional(), // 合同金额（万元）
-  grossProfit: z.number().optional(), // 毛利（万元）
-  grossProfitRate: z.number().optional(), // 毛利率
+  materialCost: z.number().nullable().optional(), // 物料成本（万元）
+  deliveryCost: z.number().nullable().optional(), // 交付成本（万元）
+  contractAmount: z.number().nullable().optional(), // 合同金额（万元）
+  grossProfit: z.number().nullable().optional(), // 毛利（万元）
+  grossProfitRate: z.number().nullable().optional(), // 毛利率
   
   // 保留的字段
-  supportTime: z.string().optional(),
+  supportTime: z.string().nullable().optional(),
 });
 
-const updateProjectSchema = createProjectSchema.partial().omit({ name: true }); // 项目名称创建后不可修改
+const updateProjectSchema = z.object({
+  name: z.string().min(1, 'Project name is required').optional(),
+  description: z.string().nullable().optional(),
+  status: z.enum(['LV1', 'LV2', 'LV3', 'LV4', 'LV5', 'LV6', 'LV7', 'LV8', 'LV9']).optional(),
+  priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).optional(),
+  startDate: z.string().nullable().optional(),
+  endDate: z.string().nullable().optional(),
+  
+  // 项目基础信息
+  budget: z.number().nullable().optional(), // 金额（万元）
+  projectIntro: z.string().nullable().optional(), // 项目简介
+  projectManagerId: z.string().nullable().optional(), // 项目经理
+  marketStaffId: z.string().nullable().optional(), // 市场人员
+  
+  // 项目推动汇报
+  projectOwnership: z.enum(['EQUIPMENT_SALES', 'OPERATION', 'INDUSTRY_SERVICE']).nullable().optional(), // 项目归属
+  milestones: z.string().nullable().optional(), // 里程碑事件
+  weeklyWork: z.string().nullable().optional(), // 本周工作
+  nextWeekPlan: z.string().nullable().optional(), // 下周工作计划
+  
+  // 经济测算
+  materialCost: z.number().nullable().optional(), // 物料成本（万元）
+  deliveryCost: z.number().nullable().optional(), // 交付成本（万元）
+  contractAmount: z.number().nullable().optional(), // 合同金额（万元）
+  grossProfit: z.number().nullable().optional(), // 毛利（万元）
+  grossProfitRate: z.number().nullable().optional(), // 毛利率
+  
+  // 保留的字段
+  supportTime: z.string().nullable().optional(),
+});
 
 // 获取所有项目
 router.get('/', authenticateToken, async (req: AuthRequest, res) => {
@@ -183,12 +210,16 @@ router.post('/', authenticateToken, async (req: AuthRequest, res) => {
     const validatedData = createProjectSchema.parse(req.body);
     const { startDate, endDate, ...projectData } = validatedData;
 
+    const { projectManagerId, marketStaffId, ...restProjectData } = projectData;
+    
     const project = await prisma.project.create({
       data: {
-        ...projectData,
+        ...restProjectData,
         startDate: startDate ? new Date(startDate) : null,
         endDate: endDate ? new Date(endDate) : null,
-        ownerId: req.user!.id,
+        owner: { connect: { id: req.user!.id } },
+        ...(projectManagerId && { projectManager: { connect: { id: projectManagerId } } }),
+        ...(marketStaffId && { marketStaff: { connect: { id: marketStaffId } } }),
       },
       include: {
         owner: {
@@ -237,7 +268,7 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
   try {
     const { id } = req.params;
     const validatedData = updateProjectSchema.parse(req.body);
-    const { startDate, endDate, ...projectData } = validatedData;
+    const { startDate, endDate, name, ...projectData } = validatedData; // 排除name字段，防止项目名称被修改
 
     // 先检查项目是否存在
     const existingProject = await prisma.project.findUnique({
@@ -253,12 +284,20 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
       return res.status(403).json({ error: 'Access denied' });
     }
 
+    const { projectManagerId, marketStaffId, ...restProjectData } = projectData;
+    
     const project = await prisma.project.update({
       where: { id },
       data: {
-        ...projectData,
+        ...restProjectData,
         startDate: startDate ? new Date(startDate) : undefined,
         endDate: endDate ? new Date(endDate) : undefined,
+        ...(projectManagerId !== undefined && {
+          projectManager: projectManagerId ? { connect: { id: projectManagerId } } : { disconnect: true }
+        }),
+        ...(marketStaffId !== undefined && {
+          marketStaff: marketStaffId ? { connect: { id: marketStaffId } } : { disconnect: true }
+        }),
       },
       include: {
         owner: {
@@ -292,12 +331,21 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
     });
   } catch (error: any) {
     if (error instanceof z.ZodError) {
+      console.error('Project update validation error:', {
+        projectId: req.params.id,
+        requestBody: req.body,
+        validationErrors: error.issues
+      });
       return res.status(400).json({ 
         error: 'Validation failed', 
         details: error.issues 
       });
     }
-    console.error('Update project error:', error);
+    console.error('Update project error:', {
+      projectId: req.params.id,
+      error: error.message,
+      stack: error.stack
+    });
     res.status(500).json({ error: 'Internal server error' });
   }
 });

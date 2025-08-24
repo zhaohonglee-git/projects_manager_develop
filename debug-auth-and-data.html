@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>认证和数据调试</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+        pre { background: #f5f5f5; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>认证和数据调试</h1>
+    
+    <div class="section">
+        <h2>1. 检查本地存储</h2>
+        <div id="localStorage-check">检查中...</div>
+    </div>
+    
+    <div class="section">
+        <h2>2. 尝试登录</h2>
+        <div id="login-status">准备登录...</div>
+    </div>
+    
+    <div class="section">
+        <h2>3. 获取项目数据</h2>
+        <div id="projects-data">等待登录完成...</div>
+    </div>
+    
+    <div class="section">
+        <h2>4. 合同金额分析</h2>
+        <div id="contract-analysis">等待数据加载...</div>
+    </div>
+    
+    <script>
+        async function debugAuthAndData() {
+            // 1. 检查本地存储
+            const localStorageDiv = document.getElementById('localStorage-check');
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            localStorageDiv.innerHTML = `
+                <p class="${token ? 'success' : 'error'}">Token: ${token ? '存在' : '不存在'}</p>
+                <p class="${user ? 'success' : 'error'}">User: ${user ? '存在' : '不存在'}</p>
+                ${token ? `<pre>Token: ${token.substring(0, 50)}...</pre>` : ''}
+                ${user ? `<pre>User: ${user}</pre>` : ''}
+            `;
+            
+            // 2. 尝试登录
+            const loginDiv = document.getElementById('login-status');
+            try {
+                loginDiv.innerHTML = '<p class="info">正在登录...</p>';
+                
+                const loginResponse = await fetch('http://localhost:3001/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@example.com',
+                        password: 'admin123'
+                    })
+                });
+                
+                const loginData = await loginResponse.json();
+                
+                if (loginData.success) {
+                    localStorage.setItem('token', loginData.data.token);
+                    localStorage.setItem('user', JSON.stringify(loginData.data.user));
+                    loginDiv.innerHTML = '<p class="success">登录成功!</p>';
+                } else {
+                    loginDiv.innerHTML = `<p class="error">登录失败: ${loginData.message}</p>`;
+                    return;
+                }
+                
+            } catch (error) {
+                loginDiv.innerHTML = `<p class="error">登录错误: ${error.message}</p>`;
+                return;
+            }
+            
+            // 3. 获取项目数据
+            const projectsDiv = document.getElementById('projects-data');
+            try {
+                projectsDiv.innerHTML = '<p class="info">正在获取项目数据...</p>';
+                
+                const currentToken = localStorage.getItem('token');
+                const projectsResponse = await fetch('http://localhost:3001/api/projects', {
+                    headers: {
+                        'Authorization': `Bearer ${currentToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const projectsData = await projectsResponse.json();
+                
+                if (projectsData.success) {
+                    projectsDiv.innerHTML = `
+                        <p class="success">获取项目数据成功!</p>
+                        <p>项目数量: ${projectsData.data.projects.length}</p>
+                        <pre>${JSON.stringify(projectsData.data, null, 2)}</pre>
+                    `;
+                    
+                    // 4. 分析合同金额
+                    const analysisDiv = document.getElementById('contract-analysis');
+                    const projects = projectsData.data.projects;
+                    
+                    if (projects.length > 0) {
+                        const analysis = projects.map((project, index) => {
+                            const amount = project.contractAmount;
+                            return {
+                                index: index + 1,
+                                name: project.name,
+                                contractAmount: amount,
+                                type: typeof amount,
+                                isNull: amount === null,
+                                isUndefined: amount === undefined,
+                                isZero: amount === 0,
+                                booleanCheck: !!amount,
+                                formatted: amount ? `¥${amount.toLocaleString()}` : '-'
+                            };
+                        });
+                        
+                        analysisDiv.innerHTML = `
+                            <p class="success">合同金额分析完成!</p>
+                            <pre>${JSON.stringify(analysis, null, 2)}</pre>
+                        `;
+                    } else {
+                        analysisDiv.innerHTML = '<p class="error">没有项目数据可分析</p>';
+                    }
+                    
+                } else {
+                    projectsDiv.innerHTML = `<p class="error">获取项目数据失败: ${projectsData.message}</p>`;
+                }
+                
+            } catch (error) {
+                projectsDiv.innerHTML = `<p class="error">获取项目数据错误: ${error.message}</p>`;
+            }
+        }
+        
+        // 页面加载后自动执行
+        window.onload = debugAuthAndData;
+    </script>
+</body>
+</html>

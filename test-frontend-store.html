@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试前端Store数据</title>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+</head>
+<body>
+    <h1>前端Store数据测试</h1>
+    <div id="results"></div>
+    
+    <script>
+        async function testFrontendStore() {
+            const resultsDiv = document.getElementById('results');
+            
+            try {
+                resultsDiv.innerHTML += '<h2>开始测试前端数据接收...</h2>';
+                
+                // 1. 登录
+                resultsDiv.innerHTML += '<p>1. 正在登录...</p>';
+                const loginResponse = await axios.post('http://localhost:3001/api/auth/login', {
+                    email: 'admin@example.com',
+                    password: 'admin123'
+                });
+                
+                const token = loginResponse.data.data.token;
+                resultsDiv.innerHTML += '<p>✓ 登录成功</p>';
+                
+                // 2. 设置axios默认header
+                axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+                
+                // 3. 获取项目数据
+                resultsDiv.innerHTML += '<p>2. 正在获取项目数据...</p>';
+                const projectsResponse = await axios.get('http://localhost:3001/api/projects', {
+                    params: {
+                        page: 1,
+                        limit: 10,
+                        sortBy: 'updatedAt',
+                        sortOrder: 'desc'
+                    }
+                });
+                
+                resultsDiv.innerHTML += '<p>✓ 项目数据获取成功</p>';
+                
+                // 4. 检查数据结构
+                const response = projectsResponse.data;
+                resultsDiv.innerHTML += `<h3>API响应结构:</h3>`;
+                resultsDiv.innerHTML += `<pre>${JSON.stringify({
+                    success: response.success,
+                    dataType: typeof response.data,
+                    dataLength: response.data ? response.data.length : 'N/A',
+                    paginationType: typeof response.pagination
+                }, null, 2)}</pre>`;
+                
+                // 5. 检查每个项目的contractAmount
+                if (response.success && response.data && response.data.length > 0) {
+                    resultsDiv.innerHTML += '<h3>项目contractAmount检查:</h3>';
+                    
+                    response.data.forEach((project, index) => {
+                        resultsDiv.innerHTML += `
+                            <div style="border: 1px solid #ccc; margin: 10px 0; padding: 10px;">
+                                <h4>项目 ${index + 1}: ${project.name}</h4>
+                                <p><strong>contractAmount值:</strong> ${project.contractAmount}</p>
+                                <p><strong>contractAmount类型:</strong> ${typeof project.contractAmount}</p>
+                                <p><strong>是否为null:</strong> ${project.contractAmount === null}</p>
+                                <p><strong>是否为undefined:</strong> ${project.contractAmount === undefined}</p>
+                                <p><strong>布尔值判断:</strong> ${!!project.contractAmount}</p>
+                                <p><strong>格式化显示:</strong> ${project.contractAmount ? `¥${project.contractAmount.toLocaleString()}` : '-'}</p>
+                                <p><strong>完整项目对象:</strong></p>
+                                <pre style="background: #f5f5f5; padding: 10px; font-size: 12px;">${JSON.stringify(project, null, 2)}</pre>
+                            </div>
+                        `;
+                    });
+                } else {
+                    resultsDiv.innerHTML += '<p style="color: red;">❌ 没有获取到项目数据</p>';
+                }
+                
+            } catch (error) {
+                resultsDiv.innerHTML += `<p style="color: red;">❌ 错误: ${error.message}</p>`;
+                console.error('测试过程中出错:', error);
+            }
+        }
+        
+        // 页面加载后自动运行测试
+        window.onload = testFrontendStore;
+    </script>
+</body>
+</html>

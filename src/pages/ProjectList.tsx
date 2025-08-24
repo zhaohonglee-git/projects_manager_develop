@@ -31,6 +31,7 @@ import { useProjectStore } from '../store/projectStore';
 import { Project, ProjectStatus, Priority, CreateProjectRequest, User } from '../types';
 import ProjectForm from '../components/ProjectForm';
 import { userService } from '../services/userService';
+import { formatAmountToWan } from '../utils/formatAmount';
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -63,6 +64,23 @@ const ProjectList: React.FC = () => {
     fetchProjects();
     loadUsers();
   }, []);
+
+  // 调试：打印项目数据
+  useEffect(() => {
+    console.log('=== 调试项目数据 ===');
+    console.log('项目列表:', projects);
+    if (projects && projects.length > 0) {
+      projects.forEach((project, index) => {
+        console.log(`项目 ${index + 1}:`, {
+          id: project.id,
+          name: project.name,
+          contractAmount: project.contractAmount,
+          contractAmountType: typeof project.contractAmount,
+          contractAmountValue: project.contractAmount
+        });
+      });
+    }
+  }, [projects]);
 
   const loadUsers = async () => {
     try {
@@ -113,14 +131,23 @@ const ProjectList: React.FC = () => {
   const handleEditSubmit = async (values: CreateProjectRequest) => {
     try {
       if (editingProject) {
+        console.log('ProjectList编辑提交数据:', values);
         await updateProject(editingProject.id, values);
-        message.success('项目更新成功');
+        console.log('ProjectList项目更新成功，开始刷新数据');
+        
+        // 先关闭模态框和清空编辑状态
         setEditModalVisible(false);
         setEditingProject(null);
-        fetchProjects();
+        
+        // 然后重新获取项目列表数据
+        await fetchProjects();
+        console.log('ProjectList数据已刷新');
+        
+        message.success('项目更新成功');
       }
-    } catch (error) {
-      message.error('更新项目失败');
+    } catch (error: any) {
+      console.error('ProjectList更新项目失败:', error);
+      message.error(error.message || '更新项目失败，请重试');
     }
   };
 
@@ -236,7 +263,7 @@ const ProjectList: React.FC = () => {
       key: 'contractAmount',
       sorter: true,
       width: 120,
-      render: (amount: number) => amount ? `¥${amount.toLocaleString()}` : '-',
+      render: (amount: number) => formatAmountToWan(amount),
     },
     {
       title: '本周是否有进展',
@@ -440,12 +467,14 @@ const ProjectList: React.FC = () => {
               description: editingProject.description,
               projectIntro: editingProject.projectIntro,
               supportTime: editingProject.supportTime,
+              // 数据库存储的是万元，直接使用
               budget: editingProject.budget,
               projectManagerId: editingProject.projectManagerId,
               marketStaffId: editingProject.marketStaffId,
               status: editingProject.status,
               priority: editingProject.priority,
               projectOwnership: editingProject.projectOwnership,
+              // 金额字段直接使用数据库中的万元数据
               materialCost: editingProject.materialCost,
               deliveryCost: editingProject.deliveryCost,
               contractAmount: editingProject.contractAmount,

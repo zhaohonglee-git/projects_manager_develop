@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>前端数据测试</title>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+</head>
+<body>
+    <h1>前端数据测试</h1>
+    <div id="output"></div>
+    
+    <script>
+        async function testFrontendData() {
+            const output = document.getElementById('output');
+            
+            try {
+                // 获取token
+                const loginResponse = await axios.post('http://localhost:3001/api/auth/login', {
+                    email: 'admin@example.com',
+                    password: 'admin123'
+                });
+                
+                if (!loginResponse.data.success) {
+                    throw new Error('登录失败');
+                }
+                
+                const token = loginResponse.data.data.token;
+                output.innerHTML += '<p>✓ 登录成功</p>';
+                
+                // 获取项目数据
+                const projectsResponse = await axios.get('http://localhost:3001/api/projects', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!projectsResponse.data.success) {
+                    throw new Error('获取项目失败');
+                }
+                
+                const projects = projectsResponse.data.data;
+                output.innerHTML += `<p>✓ 获取到 ${projects.length} 个项目</p>`;
+                
+                // 显示每个项目的contractAmount
+                projects.forEach((project, index) => {
+                    output.innerHTML += `
+                        <div style="border: 1px solid #ccc; margin: 10px; padding: 10px;">
+                            <h3>项目 ${index + 1}: ${project.name}</h3>
+                            <p><strong>ID:</strong> ${project.id}</p>
+                            <p><strong>contractAmount:</strong> ${JSON.stringify(project.contractAmount)}</p>
+                            <p><strong>contractAmount类型:</strong> ${typeof project.contractAmount}</p>
+                            <p><strong>contractAmount真值:</strong> ${!!project.contractAmount}</p>
+                            <p><strong>格式化显示:</strong> ${project.contractAmount ? `¥${project.contractAmount.toLocaleString()}` : '-'}</p>
+                        </div>
+                    `;
+                });
+                
+            } catch (error) {
+                output.innerHTML += `<p style="color: red;">错误: ${error.message}</p>`;
+                console.error('测试失败:', error);
+            }
+        }
+        
+        // 页面加载后执行测试
+        window.onload = testFrontendData;
+    </script>
+</body>
+</html>

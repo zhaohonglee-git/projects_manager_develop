@@ -17,7 +17,6 @@ export enum UserRole {
 // 团队成员类型
 export interface TeamMember {
   userId: string;
-  role: string;
   responsibilities?: string;
 }
 
@@ -37,7 +36,7 @@ export interface Project {
   projectIntro?: string;          // 项目简介
   supportTime?: string;           // 支持时间
   projectOwnership?: ProjectOwnership; // 项目归属
-  budget?: number;                // 金额（万元）
+  budget?: number;                // 预算金额（数据库存储：元，前端显示：万元）
   
   // 人员信息
   projectManagerId?: string;      // 项目经理ID
@@ -45,12 +44,12 @@ export interface Project {
   marketStaffId?: string;         // 市场人员ID
   marketStaff?: User;            // 市场人员
   
-  // 财务信息
+  // 财务信息（数据库存储：元，前端显示：万元）
   contractAmount?: number;        // 合同金额
   materialCost?: number;          // 物料成本
   deliveryCost?: number;          // 交付成本
   grossProfit?: number;           // 毛利
-  grossProfitRate?: number;       // 毛利率
+  grossProfitRate?: number;       // 毛利率（百分比）
   
   // 进度管理
   milestones?: any;               // 里程碑事件
@@ -130,7 +129,7 @@ export interface CreateProjectRequest {
   projectManagerId?: string;
   marketStaffId?: string;
   
-  // 财务信息
+  // 财务信息（数据库存储：元，前端显示：万元）
   contractAmount?: number;
   materialCost?: number;
   deliveryCost?: number;

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>端到端测试 - 合同金额显示</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-step {
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+            background: #f8f9fa;
+        }
+        .success { border-left-color: #28a745; background-color: #d4edda; }
+        .error { border-left-color: #dc3545; background-color: #f8d7da; }
+        .warning { border-left-color: #ffc107; background-color: #fff3cd; }
+        .running { border-left-color: #17a2b8; background-color: #d1ecf1; }
+        .project-item {
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            background: #f9f9f9;
+        }
+        .contract-amount {
+            font-weight: bold;
+            color: #007bff;
+            font-size: 1.1em;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        button:disabled { background: #6c757d; cursor: not-allowed; }
+        .progress {
+            width: 100%;
+            height: 20px;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: #007bff;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <h1>端到端测试 - 合同金额显示验证</h1>
+    
+    <div class="test-card">
+        <h3>测试进度</h3>
+        <div class="progress">
+            <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+        </div>
+        <div id="current-step">准备开始测试...</div>
+    </div>
+    
+    <div class="test-card">
+        <h3>测试控制</h3>
+        <button onclick="runFullTest()" id="start-btn">开始完整测试</button>
+        <button onclick="clearAll()">清除所有数据</button>
+        <button onclick="goToProjectList()">跳转到项目列表</button>
+    </div>
+    
+    <div class="test-card">
+        <h3>测试步骤</h3>
+        <div id="test-steps"></div>
+    </div>
+    
+    <div class="test-card">
+        <h3>项目数据验证</h3>
+        <div id="project-data"></div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        const totalSteps = 6;
+        
+        function updateProgress(step, message) {
+            currentStep = step;
+            const percentage = (step / totalSteps) * 100;
+            document.getElementById('progress-bar').style.width = percentage + '%';
+            document.getElementById('current-step').textContent = message;
+        }
+        
+        function addTestStep(message, status = 'running') {
+            const stepsDiv = document.getElementById('test-steps');
+            const stepDiv = document.createElement('div');
+            stepDiv.className = `test-step ${status}`;
+            stepDiv.innerHTML = `<strong>步骤 ${currentStep + 1}:</strong> ${message}`;
+            stepsDiv.appendChild(stepDiv);
+            return stepDiv;
+        }
+        
+        function updateTestStep(stepDiv, message, status) {
+            stepDiv.className = `test-step ${status}`;
+            stepDiv.innerHTML = `<strong>步骤 ${currentStep}:</strong> ${message}`;
+        }
+        
+        async function runFullTest() {
+            const startBtn = document.getElementById('start-btn');
+            startBtn.disabled = true;
+            
+            document.getElementById('test-steps').innerHTML = '';
+            document.getElementById('project-data').innerHTML = '';
+            
+            try {
+                // 步骤1: 清除现有认证
+                updateProgress(1, '清除现有认证状态...');
+                const step1 = addTestStep('清除localStorage中的认证信息');
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                updateTestStep(step1, '清除localStorage中的认证信息 - 完成', 'success');
+                
+                // 步骤2: 执行登录
+                updateProgress(2, '执行用户登录...');
+                const step2 = addTestStep('使用admin@example.com登录');
+                
+                const loginResponse = await fetch('http://localhost:3000/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@example.com',
+                        password: 'admin123'
+                    })
+                });
+                
+                const loginData = await loginResponse.json();
+                
+                if (!loginResponse.ok || !loginData.success) {
+                    throw new Error(`登录失败: ${loginData.message || '未知错误'}`);
+                }
+                
+                localStorage.setItem('token', loginData.data.token);
+                localStorage.setItem('user', JSON.stringify(loginData.data.user));
+                updateTestStep(step2, `使用admin@example.com登录 - 成功 (用户: ${loginData.data.user.name})`, 'success');
+                
+                // 步骤3: 验证认证状态
+                updateProgress(3, '验证认证状态...');
+                const step3 = addTestStep('验证token有效性');
+                
+                const authResponse = await fetch('http://localhost:3000/api/auth/me', {
+                    headers: {
+                        'Authorization': `Bearer ${loginData.data.token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const authData = await authResponse.json();
+                
+                if (!authResponse.ok || !authData.success) {
+                    throw new Error(`认证验证失败: ${authData.message || '未知错误'}`);
+                }
+                
+                updateTestStep(step3, `验证token有效性 - 成功 (角色: ${authData.data.role})`, 'success');
+                
+                // 步骤4: 获取项目数据
+                updateProgress(4, '获取项目数据...');
+                const step4 = addTestStep('从API获取项目列表');
+                
+                const projectsResponse = await fetch('http://localhost:3000/api/projects', {
+                    headers: {
+                        'Authorization': `Bearer ${loginData.data.token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const projectsData = await projectsResponse.json();
+                
+                if (!projectsResponse.ok || !projectsData.success) {
+                    throw new Error(`获取项目失败: ${projectsData.message || '未知错误'}`);
+                }
+                
+                const projects = projectsData.data.projects;
+                updateTestStep(step4, `从API获取项目列表 - 成功 (共${projects.length}个项目)`, 'success');
+                
+                // 步骤5: 验证合同金额数据
+                updateProgress(5, '验证合同金额数据...');
+                const step5 = addTestStep('检查每个项目的contractAmount字段');
+                
+                let validAmounts = 0;
+                let invalidAmounts = 0;
+                let projectsHtml = '';
+                
+                projects.forEach((project, index) => {
+                    const amount = project.contractAmount;
+                    const isValid = amount !== null && amount !== undefined && typeof amount === 'number';
+                    
+                    if (isValid) {
+                        validAmounts++;
+                    } else {
+                        invalidAmounts++;
+                    }
+                    
+                    const formattedAmount = isValid ? 
+                        new Intl.NumberFormat('zh-CN', {
+                            style: 'currency',
+                            currency: 'CNY'
+                        }).format(amount) : 
+                        '数据无效';
+                    
+                    projectsHtml += `
+                        <div class="project-item">
+                            <strong>${project.name}</strong><br>
+                            原始值: <code>${JSON.stringify(amount)}</code> (类型: ${typeof amount})<br>
+                            格式化显示: <span class="contract-amount">${formattedAmount}</span><br>
+                            状态: ${isValid ? '✅ 有效' : '❌ 无效'}
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('project-data').innerHTML = projectsHtml;
+                
+                if (invalidAmounts > 0) {
+                    updateTestStep(step5, `检查contractAmount字段 - 发现问题 (${validAmounts}个有效, ${invalidAmounts}个无效)`, 'warning');
+                } else {
+                    updateTestStep(step5, `检查contractAmount字段 - 全部有效 (${validAmounts}个项目)`, 'success');
+                }
+                
+                // 步骤6: 测试前端页面
+                updateProgress(6, '准备测试前端页面...');
+                const step6 = addTestStep('准备跳转到项目列表页面进行最终验证');
+                updateTestStep(step6, '认证设置完成，可以跳转到项目列表页面查看实际显示效果', 'success');
+                
+                updateProgress(6, '测试完成！');
+                
+                // 自动跳转到项目列表
+                setTimeout(() => {
+                    if (confirm('测试完成！是否立即跳转到项目列表页面查看实际效果？')) {
+                        window.location.href = 'http://localhost:5173/projects';
+                    }
+                }, 2000);
+                
+            } catch (error) {
+                const errorStep = addTestStep(`测试失败: ${error.message}`, 'error');
+                updateProgress(currentStep, '测试失败');
+                console.error('测试错误:', error);
+            } finally {
+                startBtn.disabled = false;
+            }
+        }
+        
+        function clearAll() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            document.getElementById('test-steps').innerHTML = '';
+            document.getElementById('project-data').innerHTML = '';
+            updateProgress(0, '已清除所有数据');
+        }
+        
+        function goToProjectList() {
+            window.location.href = 'http://localhost:5173/projects';
+        }
+        
+        // 页面加载时显示当前认证状态
+        window.onload = function() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            if (token && user) {
+                try {
+                    const userObj = JSON.parse(user);
+                    updateProgress(0, `当前已登录: ${userObj.name}`);
+                } catch (e) {
+                    updateProgress(0, '当前认证状态异常');
+                }
+            } else {
+                updateProgress(0, '当前未登录');
+            }
+        };
+    </script>
+</body>
+</html>

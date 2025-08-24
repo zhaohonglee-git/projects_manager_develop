@@ -38,6 +38,7 @@ import { useProjectStore } from '../store/projectStore';
 import { userService } from '../services/userService';
 import { Project, ProjectStatus, Priority, User } from '../types';
 import ProjectForm from '../components/ProjectForm';
+import { formatAmountToWan, formatGrossProfitRate } from '../utils/formatAmount';
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -88,10 +89,15 @@ const ProjectDetail: React.FC = () => {
     if (!currentProject) return;
 
     try {
+      console.log('ProjectDetail编辑提交数据:', values);
       await updateProject(currentProject.id, values);
       message.success('项目更新成功！');
       setEditModalVisible(false);
+      // 重新获取项目数据以刷新页面显示
+      await fetchProject(currentProject.id);
+      console.log('ProjectDetail数据已刷新');
     } catch (error: any) {
+      console.error('ProjectDetail更新失败:', error);
       message.error(error.message);
     }
   };
@@ -281,7 +287,7 @@ const ProjectDetail: React.FC = () => {
                       <strong>{currentProject.name}</strong>
                     </Descriptions.Item>
                     <Descriptions.Item label="金额">
-                      {currentProject.contractAmount ? `¥${currentProject.contractAmount.toLocaleString()}` : '未设置'}
+                      {formatAmountToWan(currentProject.contractAmount)}
                     </Descriptions.Item>
                     <Descriptions.Item label="项目简介" span={2}>
                       {currentProject.description || '暂无项目简介'}
@@ -315,7 +321,6 @@ const ProjectDetail: React.FC = () => {
                           {currentProject.firstStageTeam?.map((member: any, index: number) => (
                             <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
                               <div><strong>成员:</strong> {member.userId || '未指定'}</div>
-                              <div><strong>角色:</strong> {member.role || '未指定'}</div>
                               <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
                             </div>
                           )) || '暂无团队成员'}
@@ -330,7 +335,6 @@ const ProjectDetail: React.FC = () => {
                           {currentProject.secondStageTeam?.map((member: any, index: number) => (
                             <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
                               <div><strong>成员:</strong> {member.userId || '未指定'}</div>
-                              <div><strong>角色:</strong> {member.role || '未指定'}</div>
                               <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
                             </div>
                           )) || '暂无团队成员'}
@@ -345,7 +349,6 @@ const ProjectDetail: React.FC = () => {
                           {currentProject.thirdStageTeam?.map((member: any, index: number) => (
                             <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
                               <div><strong>成员:</strong> {member.userId || '未指定'}</div>
-                              <div><strong>角色:</strong> {member.role || '未指定'}</div>
                               <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
                             </div>
                           )) || '暂无团队成员'}
@@ -367,23 +370,23 @@ const ProjectDetail: React.FC = () => {
                 <div className="p-4">
                   <Descriptions column={2} bordered>
                     <Descriptions.Item label="物料成本">
-                      {currentProject.materialCost ? `¥${currentProject.materialCost.toLocaleString()}` : '未设置'}
+                      {formatAmountToWan(currentProject.materialCost)}
                     </Descriptions.Item>
                     <Descriptions.Item label="交付成本">
-                      {currentProject.deliveryCost ? `¥${currentProject.deliveryCost.toLocaleString()}` : '未设置'}
+                      {formatAmountToWan(currentProject.deliveryCost)}
                     </Descriptions.Item>
                     <Descriptions.Item label="合同金额">
-                      {currentProject.contractAmount ? `¥${currentProject.contractAmount.toLocaleString()}` : '未设置'}
+                      {formatAmountToWan(currentProject.contractAmount)}
                     </Descriptions.Item>
                     <Descriptions.Item label="毛利">
-                      {currentProject.grossProfit ? `¥${currentProject.grossProfit.toLocaleString()}` : '未设置'}
+                      {formatAmountToWan(currentProject.grossProfit)}
                     </Descriptions.Item>
                     <Descriptions.Item label="毛利率">
                       {currentProject.grossProfitRate ? (
-                        <span style={{ color: currentProject.grossProfitRate >= 20 ? '#52c41a' : currentProject.grossProfitRate >= 10 ? '#faad14' : '#ff4d4f' }}>
-                          {currentProject.grossProfitRate?.toFixed(2) || '0.00'}%
+                        <span style={{ color: currentProject.grossProfitRate >= 0.2 ? '#52c41a' : currentProject.grossProfitRate >= 0.1 ? '#faad14' : '#ff4d4f' }}>
+                          {formatGrossProfitRate(currentProject.grossProfitRate)}
                         </span>
-                      ) : '未设置'}
+                      ) : '-'}
                     </Descriptions.Item>
                   </Descriptions>
                 </div>

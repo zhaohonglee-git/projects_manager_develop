@@ -16,6 +16,7 @@ import {
 } from 'antd';
 import { PlusOutlined, MinusCircleOutlined } from '@ant-design/icons';
 import { ProjectStatus, Priority, ProjectOwnership, CreateProjectRequest, TeamMember, User } from '../types';
+import { formatAmountToWan } from '../utils/formatAmount';
 import dayjs from 'dayjs';
 
 const { TextArea } = Input;
@@ -49,6 +50,12 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
         dateRange: initialValues.startDate && initialValues.endDate
           ? [dayjs(initialValues.startDate), dayjs(initialValues.endDate)]
           : undefined,
+        // 数据库存储的是万元，直接使用
+        budget: initialValues.budget,
+        contractAmount: initialValues.contractAmount,
+        materialCost: initialValues.materialCost,
+        deliveryCost: initialValues.deliveryCost,
+        grossProfit: initialValues.grossProfit,
       };
       form.setFieldsValue(formValues);
     }
@@ -56,17 +63,45 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
 
   const handleSubmit = async (values: any) => {
     try {
+      console.log('表单原始数据:', values);
+      
       const { dateRange, ...otherValues } = values;
+      
+      // 调试金额转换
+      console.log('金额转换前:', {
+        budget: values.budget,
+        contractAmount: values.contractAmount,
+        materialCost: values.materialCost,
+        deliveryCost: values.deliveryCost,
+        grossProfit: values.grossProfit
+      });
       
       const formData = {
         ...otherValues,
         startDate: dateRange?.[0]?.format('YYYY-MM-DD'),
         endDate: dateRange?.[1]?.format('YYYY-MM-DD'),
+        // 金额字段直接以万元提交，不进行转换
+        budget: values.budget,
+        contractAmount: values.contractAmount,
+        materialCost: values.materialCost,
+        deliveryCost: values.deliveryCost,
+        grossProfit: values.grossProfit,
       };
+      
+      console.log('金额转换后:', {
+        budget: formData.budget,
+        contractAmount: formData.contractAmount,
+        materialCost: formData.materialCost,
+        deliveryCost: formData.deliveryCost,
+        grossProfit: formData.grossProfit
+      });
+      
+      console.log('最终提交数据:', formData);
       
       await onSubmit(formData);
       form.resetFields();
     } catch (error) {
+      console.error('提交错误详情:', error);
       message.error('提交失败，请重试');
     }
   };
@@ -327,7 +362,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                 <>
                   {fields.map(({ key, name, ...restField }) => (
                     <Row key={key} gutter={16} align="middle">
-                      <Col span={8}>
+                      <Col span={10}>
                         <Form.Item
                           {...restField}
                           name={[name, 'userId']}
@@ -342,16 +377,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                           </Select>
                         </Form.Item>
                       </Col>
-                      <Col span={6}>
-                        <Form.Item
-                          {...restField}
-                          name={[name, 'role']}
-                          label="角色"
-                        >
-                          <Input placeholder="角色" />
-                        </Form.Item>
-                      </Col>
-                      <Col span={8}>
+                      <Col span={12}>
                         <Form.Item
                           {...restField}
                           name={[name, 'responsibilities']}
@@ -387,7 +413,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                 <>
                   {fields.map(({ key, name, ...restField }) => (
                     <Row key={key} gutter={16} align="middle">
-                      <Col span={8}>
+                      <Col span={10}>
                         <Form.Item
                           {...restField}
                           name={[name, 'userId']}
@@ -402,16 +428,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                           </Select>
                         </Form.Item>
                       </Col>
-                      <Col span={6}>
-                        <Form.Item
-                          {...restField}
-                          name={[name, 'role']}
-                          label="角色"
-                        >
-                          <Input placeholder="角色" />
-                        </Form.Item>
-                      </Col>
-                      <Col span={8}>
+                      <Col span={12}>
                         <Form.Item
                           {...restField}
                           name={[name, 'responsibilities']}
@@ -447,7 +464,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                 <>
                   {fields.map(({ key, name, ...restField }) => (
                     <Row key={key} gutter={16} align="middle">
-                      <Col span={8}>
+                      <Col span={10}>
                         <Form.Item
                           {...restField}
                           name={[name, 'userId']}
@@ -462,16 +479,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                           </Select>
                         </Form.Item>
                       </Col>
-                      <Col span={6}>
-                        <Form.Item
-                          {...restField}
-                          name={[name, 'role']}
-                          label="角色"
-                        >
-                          <Input placeholder="角色" />
-                        </Form.Item>
-                      </Col>
-                      <Col span={8}>
+                      <Col span={12}>
                         <Form.Item
                           {...restField}
                           name={[name, 'responsibilities']}
