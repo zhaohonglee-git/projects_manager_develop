@@ -58,9 +58,9 @@ export interface Project {
   nextWeekPlan?: string;          // 下周项目推动工作简报
   
   // 团队分工
-  firstStageTeam?: TeamMember[];  // 第一阶段团队
-  secondStageTeam?: TeamMember[]; // 第二阶段团队
-  thirdStageTeam?: TeamMember[];  // 第三阶段团队
+  firstStageTeam?: TeamMember[];  // 售前方案支持阶段
+  secondStageTeam?: TeamMember[]; // 招投标支持阶段
+  thirdStageTeam?: TeamMember[];  // 细化设计阶段
   
   createdAt: string;
   updatedAt: string;

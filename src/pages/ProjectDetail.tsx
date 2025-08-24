@@ -301,7 +301,7 @@ const ProjectDetail: React.FC = () => {
                 <div className="p-4">
                   <div className="space-y-6">
                     {/* 第一阶段团队 */}
-                    <Card title="第一阶段团队" size="small">
+                    <Card title="售前方案支持阶段" size="small">
                       <Descriptions column={1} size="small">
                         <Descriptions.Item label="团队成员">
                           {currentProject.firstStageTeam?.map((member: any, index: number) => (
@@ -316,7 +316,7 @@ const ProjectDetail: React.FC = () => {
                     </Card>
                     
                     {/* 第二阶段团队 */}
-                    <Card title="第二阶段团队" size="small">
+                    <Card title="招投标支持阶段" size="small">
                       <Descriptions column={1} size="small">
                         <Descriptions.Item label="团队成员">
                           {currentProject.secondStageTeam?.map((member: any, index: number) => (
@@ -331,7 +331,7 @@ const ProjectDetail: React.FC = () => {
                     </Card>
                     
                     {/* 第三阶段团队 */}
-                    <Card title="第三阶段团队" size="small">
+                    <Card title="细化设计阶段" size="small">
                       <Descriptions column={1} size="small">
                         <Descriptions.Item label="团队成员">
                           {currentProject.thirdStageTeam?.map((member: any, index: number) => (

@@ -318,7 +318,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
       children: (
         <div className="space-y-6">
           {/* 第一阶段团队 */}
-          <Card title="第一阶段团队" size="small">
+          <Card title="售前方案支持阶段" size="small">
             <Form.List name="teamPhase1">
               {(fields, { add, remove }) => (
                 <>
@@ -369,7 +369,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                       block
                       icon={<PlusOutlined />}
                     >
-                      添加第一阶段团队成员
+                      添加售前方案支持阶段成员
                     </Button>
                   </Form.Item>
                 </>
@@ -378,7 +378,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
           </Card>
 
           {/* 第二阶段团队 */}
-          <Card title="第二阶段团队" size="small">
+          <Card title="招投标支持阶段" size="small">
             <Form.List name="teamPhase2">
               {(fields, { add, remove }) => (
                 <>
@@ -429,7 +429,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                       block
                       icon={<PlusOutlined />}
                     >
-                      添加第二阶段团队成员
+                      添加招投标支持阶段成员
                     </Button>
                   </Form.Item>
                 </>
@@ -438,7 +438,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
           </Card>
 
           {/* 第三阶段团队 */}
-          <Card title="第三阶段团队" size="small">
+          <Card title="细化设计阶段" size="small">
             <Form.List name="teamPhase3">
               {(fields, { add, remove }) => (
                 <>
@@ -489,7 +489,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                       block
                       icon={<PlusOutlined />}
                     >
-                      添加第三阶段团队成员
+                      添加细化设计阶段成员
                     </Button>
                   </Form.Item>
                 </>
