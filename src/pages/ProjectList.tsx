@@ -14,6 +14,8 @@ import {
   Row,
   Col,
   Tooltip,
+  Checkbox,
+  Switch,
 } from 'antd';
 import {
   PlusOutlined,
@@ -55,6 +57,8 @@ const ProjectList: React.FC = () => {
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [form] = Form.useForm();
   const [editForm] = Form.useForm();
+  const [weeklyProgress, setWeeklyProgress] = useState<Record<string, boolean>>({});
+  const [showOnlyWeeklyProgress, setShowOnlyWeeklyProgress] = useState(false);
 
   useEffect(() => {
     fetchProjects();
@@ -257,12 +261,22 @@ const ProjectList: React.FC = () => {
       render: (amount: number) => amount ? `¥${amount.toLocaleString()}` : '-',
     },
     {
-      title: '创建时间',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
-      sorter: true,
-      width: 120,
-      render: (date: string) => dayjs(date).format('YYYY-MM-DD'),
+      title: '本周是否有进展',
+      key: 'weeklyProgress',
+      width: 140,
+      render: (_, record: Project) => (
+        <Checkbox
+          checked={weeklyProgress[record.id] || false}
+          onChange={(e) => {
+            setWeeklyProgress(prev => ({
+              ...prev,
+              [record.id]: e.target.checked
+            }));
+          }}
+        >
+          有进展
+        </Checkbox>
+      ),
     },
     {
       title: '操作',
@@ -323,7 +337,7 @@ const ProjectList: React.FC = () => {
           </Row>
 
           <Row gutter={16} className="mb-4">
-            <Col span={6}>
+            <Col span={5}>
               <Input.Search
                 placeholder="搜索项目名称或描述"
                 allowClear
@@ -374,19 +388,29 @@ const ProjectList: React.FC = () => {
                 ))}
               </Select>
             </Col>
+            <Col span={7} className="flex items-center">
+              <Space>
+                <span className="text-sm text-gray-600">仅显示本周有进展：</span>
+                <Switch
+                  checked={showOnlyWeeklyProgress}
+                  onChange={setShowOnlyWeeklyProgress}
+                  size="small"
+                />
+              </Space>
+            </Col>
           </Row>
         </div>
 
         <Table
           columns={columns}
-          dataSource={projects}
+          dataSource={showOnlyWeeklyProgress ? projects.filter(project => weeklyProgress[project.id]) : projects}
           rowKey="id"
           loading={isLoading}
           scroll={{ x: 1200 }}
           pagination={{
             current: pagination.page,
             pageSize: pagination.limit,
-            total: pagination.total,
+            total: showOnlyWeeklyProgress ? projects.filter(project => weeklyProgress[project.id]).length : pagination.total,
             showSizeChanger: true,
             showQuickJumper: true,
             showTotal: (total, range) => `第 ${range[0]}-${range[1]} 条，共 ${total} 条`,
