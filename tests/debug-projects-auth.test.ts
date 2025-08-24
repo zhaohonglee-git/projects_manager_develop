@@ -94,25 +94,5 @@ describe('Debug Projects Auth', () => {
     console.log('JWT_SECRET:', process.env.JWT_SECRET);
   });
 
-  it('should debug authentication middleware', async () => {
-    const token = generateToken(testUser);
-    
-    // Mock project query with minimal data
-    mockPrisma.project.findUnique.mockResolvedValue(mockProject as any);
-    
-    console.log('Making request with token:', token);
-    console.log('Mock user findUnique setup:', mockPrisma.user.findUnique.getMockImplementation());
-    
-    const response = await request(app)
-      .patch(`/api/projects/${mockProject.id}/progress`)
-      .set('Authorization', `Bearer ${token}`)
-      .send({ progress: 150 });
-    
-    console.log('Response status:', response.status);
-    console.log('Response body:', response.body);
-    
-    // Check if user.findUnique was called
-    console.log('user.findUnique call count:', mockPrisma.user.findUnique.mock.calls.length);
-    console.log('user.findUnique calls:', mockPrisma.user.findUnique.mock.calls);
-  });
+
 });

@@ -6,7 +6,6 @@ import {
   Select,
   Space,
   Tag,
-  Progress,
   Modal,
   Form,
   DatePicker,
@@ -22,6 +21,7 @@ import {
   EditOutlined,
   DeleteOutlined,
   EyeOutlined,
+  BarChartOutlined,
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -118,7 +118,7 @@ const ProjectList: React.FC = () => {
         priority: values.priority,
         startDate: values.dateRange?.[0]?.toISOString(),
         endDate: values.dateRange?.[1]?.toISOString(),
-        progress: values.progress,
+
       };
 
       await updateProject(editingProject.id, updateData);
@@ -156,7 +156,7 @@ const ProjectList: React.FC = () => {
       description: project.description,
       status: project.status,
       priority: project.priority,
-      progress: project.progress,
+
       dateRange: project.startDate && project.endDate ? [
         dayjs(project.startDate),
         dayjs(project.endDate),
@@ -212,7 +212,7 @@ const ProjectList: React.FC = () => {
       dataIndex: 'projectManager',
       key: 'projectManager',
       width: 120,
-      render: (manager: string) => manager || '-',
+      render: (manager: User) => manager?.name || '-',
     },
     {
       title: '状态',
@@ -257,23 +257,6 @@ const ProjectList: React.FC = () => {
       render: (amount: number) => amount ? `¥${amount.toLocaleString()}` : '-',
     },
     {
-      title: '毛利率',
-      dataIndex: 'grossMarginRate',
-      key: 'grossMarginRate',
-      sorter: true,
-      width: 100,
-      render: (rate: number) => rate ? `${rate.toFixed(1)}%` : '-',
-    },
-    {
-      title: '进度',
-      dataIndex: 'progress',
-      key: 'progress',
-      width: 120,
-      render: (progress: number) => (
-        <Progress percent={progress} size="small" />
-      ),
-    },
-    {
       title: '创建时间',
       dataIndex: 'createdAt',
       key: 'createdAt',
@@ -288,26 +271,33 @@ const ProjectList: React.FC = () => {
       fixed: 'right' as const,
       render: (_, record: Project) => (
         <Space>
-          <Tooltip title="查看详情">
+          <Tooltip title="查看详情" key="view">
             <Button
               type="text"
               icon={<EyeOutlined />}
               onClick={() => navigate(`/projects/${record.id}`)}
             />
           </Tooltip>
-          <Tooltip title="编辑">
+          <Tooltip title="编辑项目" key="edit">
             <Button
               type="text"
               icon={<EditOutlined />}
               onClick={() => openEditModal(record)}
             />
           </Tooltip>
-          <Tooltip title="删除">
+          <Tooltip title="删除项目" key="delete">
             <Button
               type="text"
               danger
               icon={<DeleteOutlined />}
               onClick={() => handleDelete(record)}
+            />
+          </Tooltip>
+          <Tooltip title="项目推动汇报" key="progress-report">
+            <Button
+              type="text"
+              icon={<BarChartOutlined />}
+              onClick={() => navigate(`/projects/${record.id}/progress-report`)}
             />
           </Tooltip>
         </Space>
@@ -328,9 +318,7 @@ const ProjectList: React.FC = () => {
                 type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => setCreateModalVisible(true)}
-              >
-                新建项目
-              </Button>
+              >新建项目</Button>
             </Col>
           </Row>
 
@@ -476,19 +464,7 @@ const ProjectList: React.FC = () => {
             </Col>
           </Row>
 
-          <Form.Item
-            name="progress"
-            label="项目进度"
-          >
-            <Input type="number" min={0} max={100} addonAfter="%" />
-          </Form.Item>
 
-          <Form.Item
-            name="dateRange"
-            label="项目周期"
-          >
-            <RangePicker className="w-full" />
-          </Form.Item>
 
           <Form.Item className="mb-0 text-right">
             <Space>

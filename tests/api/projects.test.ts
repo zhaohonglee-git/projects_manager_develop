@@ -453,59 +453,5 @@ describe('Projects API', () => {
     });
   });
 
-  describe('PATCH /api/projects/:id/progress', () => {
 
-    it('should update project progress successfully', async () => {
-      mockPrisma.project.findUnique.mockResolvedValue(mockProject);
-      const updatedProject = { ...mockProject, progress: 75 };
-      mockPrisma.project.update.mockResolvedValue(updatedProject);
-
-      const token = generateToken(testUser);
-
-      const response = await request(app)
-        .patch(`/api/projects/${mockProject.id}/progress`)
-        .set('Authorization', `Bearer ${token}`)
-        .send({ progress: 75 })
-        .expect(200);
-
-      expect(response.body).toMatchObject({
-        message: 'Project progress updated successfully',
-        project: expect.objectContaining({
-          progress: 75,
-        }),
-      });
-    });
-
-    it('should return validation error for invalid progress value', async () => {
-      mockPrisma.project.findUnique.mockResolvedValue(mockProject);
-      
-      const token = generateToken(testUser);
-
-      const response = await request(app)
-        .patch(`/api/projects/${mockProject.id}/progress`)
-        .set('Authorization', `Bearer ${token}`)
-        .send({ progress: 150 })
-        .expect(400);
-
-      expect(response.body).toMatchObject({
-        error: 'Progress must be a number between 0 and 100',
-      });
-    });
-
-    it('should return 404 for non-existent project', async () => {
-      mockPrisma.project.findUnique.mockResolvedValue(null);
-
-      const token = generateToken(testUser);
-
-      const response = await request(app)
-        .patch('/api/projects/non-existent/progress')
-        .set('Authorization', `Bearer ${token}`)
-        .send({ progress: 50 })
-        .expect(404);
-
-      expect(response.body).toMatchObject({
-        error: 'Project not found',
-      });
-    });
-  });
 });

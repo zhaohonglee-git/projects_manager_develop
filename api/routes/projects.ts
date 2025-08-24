@@ -39,9 +39,7 @@ const createProjectSchema = z.object({
   supportTime: z.string().optional(),
 });
 
-const updateProjectSchema = createProjectSchema.partial().extend({
-  progress: z.number().min(0).max(100).optional()
-}).omit({ name: true }); // 项目名称创建后不可修改
+const updateProjectSchema = createProjectSchema.partial().omit({ name: true }); // 项目名称创建后不可修改
 
 // 获取所有项目
 router.get('/', authenticateToken, async (req: AuthRequest, res) => {
@@ -333,67 +331,6 @@ router.delete('/:id', authenticateToken, async (req: AuthRequest, res) => {
   }
 });
 
-// 更新项目进度
-router.patch('/:id/progress', authenticateToken, async (req: AuthRequest, res) => {
-  try {
-    const { id } = req.params;
-    const { progress } = req.body;
 
-    if (typeof progress !== 'number' || progress < 0 || progress > 100) {
-      return res.status(400).json({ error: 'Progress must be a number between 0 and 100' });
-    }
-
-    // 先检查项目是否存在
-    const existingProject = await prisma.project.findUnique({
-      where: { id }
-    });
-
-    if (!existingProject) {
-      return res.status(404).json({ error: 'Project not found' });
-    }
-
-    // 检查权限：管理员可以访问所有项目，普通用户只能访问自己的项目
-    if (req.user!.role !== 'ADMIN' && existingProject.ownerId !== req.user!.id) {
-      return res.status(403).json({ error: 'Access denied' });
-    }
-
-    const project = await prisma.project.update({
-      where: { id },
-      data: { progress },
-      include: {
-        owner: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          }
-        },
-        projectManager: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          }
-        },
-        marketStaff: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          }
-        }
-      }
-    });
-
-    res.json({
-      success: true,
-      message: 'Project progress updated successfully',
-      data: project
-    });
-  } catch (error) {
-    console.error('Update project progress error:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-});
 
 export default router;

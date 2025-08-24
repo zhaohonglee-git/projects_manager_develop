@@ -50,14 +50,12 @@ const ProjectDetail: React.FC = () => {
     fetchProject,
     updateProject,
     deleteProject,
-    updateProjectProgress,
+
     clearCurrentProject,
   } = useProjectStore();
 
   const [editModalVisible, setEditModalVisible] = useState(false);
-  const [progressModalVisible, setProgressModalVisible] = useState(false);
   const [form] = Form.useForm();
-  const [progressForm] = Form.useForm();
 
   useEffect(() => {
     if (id) {
@@ -90,18 +88,7 @@ const ProjectDetail: React.FC = () => {
     }
   };
 
-  const handleProgressUpdate = async (values: any) => {
-    if (!currentProject) return;
 
-    try {
-      await updateProjectProgress(currentProject.id, values.progress);
-      message.success('进度更新成功！');
-      setProgressModalVisible(false);
-      progressForm.resetFields();
-    } catch (error: any) {
-      message.error(error.message);
-    }
-  };
 
   const handleDelete = () => {
     if (!currentProject) return;
@@ -140,10 +127,7 @@ const ProjectDetail: React.FC = () => {
     setEditModalVisible(true);
   };
 
-  const openProgressReportPage = () => {
-    if (!currentProject) return;
-    navigate(`/projects/${currentProject.id}/progress-report`);
-  };
+
 
   const getStatusColor = (status: ProjectStatus) => {
     const colors = {
@@ -258,10 +242,7 @@ const ProjectDetail: React.FC = () => {
                 icon={<EditOutlined />}
                 onClick={openEditModal}
               >编辑项目</Button>
-              <Button
-                type="primary"
-                onClick={openProgressReportPage}
-              >项目推动简报</Button>
+
               <Button
                 danger
                 icon={<DeleteOutlined />}
@@ -307,49 +288,7 @@ const ProjectDetail: React.FC = () => {
                 </div>
               ),
             },
-            {
-              key: 'progress',
-              label: (
-                <span>
-                  <BarChartOutlined />
-                  项目推动汇报
-                </span>
-              ),
-              children: (
-                <div className="p-4">
-                  <Descriptions column={1} bordered>
-                    <Descriptions.Item label="项目状态">
-                      <Tag color={getStatusColor(currentProject.status)}>
-                        {getStatusText(currentProject.status)}
-                      </Tag>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="项目优先级">
-                      <Tag color={getPriorityColor(currentProject.priority)}>
-                        {getPriorityText(currentProject.priority)}
-                      </Tag>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="项目归属">
-                      {currentProject.projectOwnership || '未设置'}
-                    </Descriptions.Item>
-                    <Descriptions.Item label="里程碑事件">
-                      <div className="whitespace-pre-wrap min-h-[60px] p-2 bg-gray-50 rounded">
-                        {currentProject.milestones || '暂无里程碑事件'}
-                      </div>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="本周工作">
-                      <div className="whitespace-pre-wrap min-h-[60px] p-2 bg-gray-50 rounded">
-                        {currentProject.weeklyWork || '暂无本周工作记录'}
-                      </div>
-                    </Descriptions.Item>
-                    <Descriptions.Item label="下周工作计划">
-                      <div className="whitespace-pre-wrap min-h-[60px] p-2 bg-gray-50 rounded">
-                        {currentProject.nextWeekPlan || '暂无下周工作计划'}
-                      </div>
-                    </Descriptions.Item>
-                  </Descriptions>
-                </div>
-              ),
-            },
+
             {
               key: 'team',
               label: (
@@ -409,8 +348,7 @@ const ProjectDetail: React.FC = () => {
                 </div>
               ),
             },
-            {
-              key: 'economics',
+            {key: 'economics',
               label: (
                 <span>
                   <DollarOutlined />
@@ -440,6 +378,70 @@ const ProjectDetail: React.FC = () => {
                       ) : '未设置'}
                     </Descriptions.Item>
                   </Descriptions>
+                </div>
+              ),
+            },
+            {
+              key: 'progress',
+              label: (
+                <span>
+                  <BarChartOutlined />
+                  项目推动汇报
+                </span>
+              ),
+              children: (
+                <div className="p-4">
+                  <div className="space-y-6">
+                    {/* 里程碑事件 */}
+                    <Card title="里程碑事件" size="small">
+                      <div className="p-4 bg-gray-50 rounded min-h-[100px]">
+                        {currentProject.milestones ? (
+                          <div className="whitespace-pre-wrap">{currentProject.milestones}</div>
+                        ) : (
+                          <div className="text-gray-500 text-center">暂无里程碑事件</div>
+                        )}
+                      </div>
+                    </Card>
+                    
+                    <Row gutter={24}>
+                      {/* 本周工作 */}
+                      <Col span={12}>
+                        <Card title="本周工作" size="small">
+                          <div className="p-4 bg-gray-50 rounded min-h-[150px]">
+                            {currentProject.weeklyWork ? (
+                              <div className="whitespace-pre-wrap">{currentProject.weeklyWork}</div>
+                            ) : (
+                              <div className="text-gray-500 text-center">暂无本周工作内容</div>
+                            )}
+                          </div>
+                        </Card>
+                      </Col>
+                      
+                      {/* 下周工作计划 */}
+                      <Col span={12}>
+                        <Card title="下周工作计划" size="small">
+                          <div className="p-4 bg-gray-50 rounded min-h-[150px]">
+                            {currentProject.nextWeekPlan ? (
+                              <div className="whitespace-pre-wrap">{currentProject.nextWeekPlan}</div>
+                            ) : (
+                              <div className="text-gray-500 text-center">暂无下周工作计划</div>
+                            )}
+                          </div>
+                        </Card>
+                      </Col>
+                    </Row>
+                    
+                    {/* 编辑按钮 */}
+                    <div className="text-center pt-4">
+                      <Button 
+                        type="primary" 
+                        icon={<EditOutlined />}
+                        onClick={() => navigate(`/projects/${currentProject.id}/progress-report`)}
+                      >
+                        编辑项目推动汇报
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               ),
             },
@@ -536,48 +538,7 @@ const ProjectDetail: React.FC = () => {
         </Form>
       </Modal>
 
-      {/* 更新进度模态框 */}
-      <Modal
-        title="更新项目进度"
-        open={progressModalVisible}
-        onCancel={() => {
-          setProgressModalVisible(false);
-          progressForm.resetFields();
-        }}
-        footer={null}
-        width={400}
-      >
-        <Form
-          form={progressForm}
-          layout="vertical"
-          onFinish={handleProgressUpdate}
-        >
-          <Form.Item
-            name="progress"
-            label="项目进度"
-            rules={[
-              { required: true, message: '请输入项目进度' },
-              { type: 'number', min: 0, max: 100, message: '进度必须在0-100之间' },
-            ]}
-          >
-            <Input type="number" min={0} max={100} addonAfter="%" />
-          </Form.Item>
 
-          <Form.Item className="mb-0 text-right">
-            <Space>
-              <Button onClick={() => {
-                setProgressModalVisible(false);
-                progressForm.resetFields();
-              }}>
-                取消
-              </Button>
-              <Button type="primary" htmlType="submit">
-                更新
-              </Button>
-            </Space>
-          </Form.Item>
-        </Form>
-      </Modal>
     </div>
   );
 };

@@ -325,23 +325,7 @@ describe('ProjectList Component', () => {
       expect(mockMessage.success).toHaveBeenCalledWith('项目删除成功');
     });
 
-    it('should handle progress update', async () => {
-      const mockUpdateProgress = jest.fn().mockResolvedValue(undefined);
-      mockUseProjectStore.mockReturnValue({
-        ...mockProjectStore,
-        updateProjectProgress: mockUpdateProgress,
-      });
-      
-      renderWithRouter(<ProjectList />);
-      
-      // Find progress slider
-      const progressSlider = screen.getByRole('slider');
-      fireEvent.change(progressSlider, { target: { value: 50 } });
-      
-      await waitFor(() => {
-        expect(mockUpdateProgress).toHaveBeenCalledWith('project-1', 50);
-      });
-    });
+
   });
 
   describe('Pagination', () => {

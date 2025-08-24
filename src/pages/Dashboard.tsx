@@ -6,7 +6,6 @@ import {
   Statistic,
   Table,
   Tag,
-  Progress,
   Button,
   Space,
   Spin,
@@ -133,14 +132,7 @@ const Dashboard: React.FC = () => {
         </Tag>
       ),
     },
-    {
-      title: '进度',
-      dataIndex: 'progress',
-      key: 'progress',
-      render: (progress: number) => (
-        <Progress percent={progress} size="small" />
-      ),
-    },
+
     {
       title: '操作',
       key: 'actions',
@@ -215,80 +207,17 @@ const Dashboard: React.FC = () => {
         </Col>
       </Row>
 
-      <Row gutter={24}>
+      <Row gutter={[16, 16]} className="mb-6">
         {/* 最近项目 */}
-        <Col span={16}>
-          <Card 
-            title="最近项目" 
-            extra={
-              <Button type="link" onClick={() => navigate('/projects')}>
-                查看全部
-              </Button>
-            }
-          >
+        <Col span={24}>
+          <Card title="最近项目" loading={isLoading}>
             <Table
-              columns={recentProjectsColumns}
               dataSource={projects.slice(0, 5)}
-              rowKey="id"
-              loading={isLoading}
+              columns={recentProjectsColumns}
               pagination={false}
               size="small"
+              scroll={{ x: 800 }}
             />
-          </Card>
-        </Col>
-
-        {/* 项目状态分布 */}
-        <Col span={8}>
-          <Card title="项目状态分布" loading={statsLoading}>
-            {stats && (
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <span className="flex items-center">
-                    <div className="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
-                    Lv2阶段
-                  </span>
-                  <span className="font-semibold">
-                    {stats.projectsByStatus?.LV2 || 0}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="flex items-center">
-                    <div className="w-3 h-3 bg-cyan-500 rounded-full mr-2"></div>
-                    Lv3阶段
-                  </span>
-                  <span className="font-semibold">
-                    {stats.projectsByStatus?.LV3 || 0}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="flex items-center">
-                    <div className="w-3 h-3 bg-purple-500 rounded-full mr-2"></div>
-                    Lv5阶段
-                  </span>
-                  <span className="font-semibold">
-                    {stats.projectsByStatus?.LV5 || 0}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="flex items-center">
-                    <div className="w-3 h-3 bg-orange-500 rounded-full mr-2"></div>
-                    Lv7阶段
-                  </span>
-                  <span className="font-semibold">
-                    {stats.projectsByStatus?.LV7 || 0}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="flex items-center">
-                    <div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
-                    Lv9阶段
-                  </span>
-                  <span className="font-semibold">
-                    {stats.projectsByStatus?.LV9 || 0}
-                  </span>
-                </div>
-              </div>
-            )}
           </Card>
         </Col>
       </Row>

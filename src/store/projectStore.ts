@@ -20,7 +20,7 @@ interface ProjectState {
   createProject: (data: CreateProjectRequest) => Promise<Project>;
   updateProject: (id: string, data: UpdateProjectRequest) => Promise<Project>;
   deleteProject: (id: string) => Promise<void>;
-  updateProjectProgress: (id: string, progress: number) => Promise<void>;
+
   setFilters: (filters: Partial<ProjectQueryParams>) => void;
   clearCurrentProject: () => void;
 }
@@ -160,25 +160,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
     }
   },
 
-  updateProjectProgress: async (id: string, progress: number) => {
-    try {
-      const response = await api.patch(`/projects/${id}/progress`, { progress });
-      
-      if (response.data.success) {
-        const updatedProject = response.data.data;
-        
-        // 更新项目列表和当前项目
-        set((state) => ({
-          projects: state.projects.map(p => p.id === id ? updatedProject : p),
-          currentProject: state.currentProject?.id === id ? updatedProject : state.currentProject,
-        }));
-      } else {
-        throw new Error(response.data.message || '更新项目进度失败');
-      }
-    } catch (error: any) {
-      throw new Error(error.response?.data?.error || error.message || '更新项目进度失败');
-    }
-  },
+
 
   setFilters: (filters: Partial<ProjectQueryParams>) => {
     set((state) => ({

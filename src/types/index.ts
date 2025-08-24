@@ -28,7 +28,6 @@ export interface Project {
   description?: string;
   status: ProjectStatus;
   priority: Priority;
-  progress: number;
   startDate?: string;
   endDate?: string;
   ownerId: string;
@@ -151,7 +150,6 @@ export interface CreateProjectRequest {
 }
 
 export interface UpdateProjectRequest extends Partial<CreateProjectRequest> {
-  progress?: number;
 }
 
 // 用户更新类型

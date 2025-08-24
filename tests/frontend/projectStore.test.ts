@@ -235,7 +235,6 @@ describe('Project Store', () => {
     const updateData = {
       name: 'Updated Project',
       status: ProjectStatus.IN_PROGRESS,
-      progress: 50,
     };
 
     it('should update project successfully', async () => {
@@ -324,45 +323,7 @@ describe('Project Store', () => {
     });
   });
 
-  describe('updateProjectProgress', () => {
-    it('should update project progress successfully', async () => {
-      const updatedProject = { ...mockProject, progress: 75 };
-      mockApi.patch.mockResolvedValue({ data: { success: true, data: updatedProject } });
-      
-      const { result } = renderHook(() => useProjectStore());
-      
-      // Set initial projects and current project
-      act(() => {
-        useProjectStore.setState({ 
-          projects: [mockProject], 
-          currentProject: mockProject 
-        });
-      });
-      
-      await act(async () => {
-        await result.current.updateProjectProgress('project-1', 75);
-      });
-      
-      expect(mockApi.patch).toHaveBeenCalledWith('/projects/project-1/progress', { progress: 75 });
-      expect(result.current.projects[0].progress).toBe(75);
-      expect(result.current.currentProject?.progress).toBe(75);
-    });
 
-    it('should handle update progress error', async () => {
-      const errorMessage = 'Progress update failed';
-      mockApi.patch.mockRejectedValue(new Error(errorMessage));
-      
-      const { result } = renderHook(() => useProjectStore());
-      
-      await act(async () => {
-        try {
-          await result.current.updateProjectProgress('project-1', 75);
-        } catch (error: any) {
-          expect(error.message).toBe(errorMessage);
-        }
-      });
-    });
-  });
 
   describe('setFilters', () => {
     it('should update filters correctly', () => {

@@ -1,5 +1,5 @@
-import { PrismaClient } from '@prisma/client'
-import bcrypt from 'bcryptjs'
+const { PrismaClient } = require('@prisma/client')
+const bcrypt = require('bcryptjs')
 
 const prisma = new PrismaClient()
 
@@ -9,7 +9,7 @@ async function main() {
   await prisma.user.deleteMany()
 
   // 创建管理员用户
-  const adminPassword = await bcrypt.hash('admin123', 10)
+  const adminPassword = await bcrypt.hash('admin123', 12)
   const admin = await prisma.user.create({
     data: {
       email: 'admin@example.com',
@@ -21,7 +21,7 @@ async function main() {
   })
 
   // 创建普通用户
-  const userPassword = await bcrypt.hash('user123', 10)
+  const userPassword = await bcrypt.hash('user123', 12)
   const user = await prisma.user.create({
     data: {
       email: 'user@example.com',
@@ -33,7 +33,7 @@ async function main() {
   })
 
   // 创建5个团队成员账号
-  const teamPassword = await bcrypt.hash('123456', 10)
+  const teamPassword = await bcrypt.hash('123456', 12)
   
   const teamMember1 = await prisma.user.create({
     data: {
@@ -93,7 +93,6 @@ async function main() {
       status: 'LV5',
       priority: 'HIGH',
       budget: 5000000,
-      progress: 65,
       ownerId: admin.id,
       projectManagerId: admin.id,
       marketStaffId: user.id,
@@ -117,7 +116,6 @@ async function main() {
       status: 'LV3',
       priority: 'MEDIUM',
       budget: 3200000,
-      progress: 30,
       ownerId: user.id,
       projectManagerId: user.id,
       marketStaffId: admin.id,
@@ -141,7 +139,6 @@ async function main() {
       status: 'LV7',
       priority: 'HIGH',
       budget: 8000000,
-      progress: 85,
       ownerId: admin.id,
       projectManagerId: user.id,
       marketStaffId: admin.id,
