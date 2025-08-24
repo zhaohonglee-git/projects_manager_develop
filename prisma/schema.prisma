@@ -1,0 +1,107 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  username  String   @unique
+  name      String?
+  avatar    String?
+  password  String
+  role      UserRole @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  ownedProjects     Project[] @relation("ProjectOwner")
+  managedProjects   Project[] @relation("ProjectManager")
+  marketProjects    Project[] @relation("MarketStaff")
+
+  @@map("users")
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  status      ProjectStatus @default(LV2)
+  priority    Priority @default(MEDIUM)
+  startDate   DateTime?
+  endDate     DateTime?
+  budget      Float?  // 金额（万元）
+  progress    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // 基本信息
+  projectIntro String?  // 项目简介
+  supportTime  String?  // 支持时间
+  projectOwnership ProjectOwnership? // 项目归属
+  
+  // 人员信息
+  projectManagerId String? // 项目经理ID
+  projectManager   User?   @relation("ProjectManager", fields: [projectManagerId], references: [id])
+  marketStaffId    String? // 市场人员ID
+  marketStaff      User?   @relation("MarketStaff", fields: [marketStaffId], references: [id])
+  
+  // 财务信息
+  contractAmount   Float?  // 合同金额
+  materialCost     Float?  // 物料成本
+  deliveryCost     Float?  // 交付成本
+  grossProfit      Float?  // 毛利
+  grossProfitRate  Float?  // 毛利率
+  
+  // 进度管理
+  milestones       Json?   // 里程碑事件 (JSON格式存储)
+  weeklyWork       String? // 本周工作
+  nextWeekPlan     String? // 下周项目推动工作简报
+  
+
+  
+  // Relations
+  ownerId     String
+  owner       User     @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@map("projects")
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum ProjectStatus {
+  LV2
+  LV3
+  LV4
+  LV5
+  LV6
+  LV7
+  LV8
+  LV9
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ProjectOwnership {
+  EQUIPMENT_SALES  // 设备销售
+  OPERATION        // 运营
+  INDUSTRY_SERVICE // 产业服务
+}

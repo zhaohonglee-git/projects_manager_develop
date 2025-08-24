@@ -1,0 +1,534 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Form,
+  Input,
+  Select,
+  DatePicker,
+  InputNumber,
+  Button,
+  Space,
+  Tabs,
+  Row,
+  Col,
+  Card,
+  Divider,
+  message,
+} from 'antd';
+import { PlusOutlined, MinusCircleOutlined } from '@ant-design/icons';
+import { ProjectStatus, Priority, ProjectOwnership, CreateProjectRequest, TeamMember, User } from '../types';
+import dayjs from 'dayjs';
+
+const { TextArea } = Input;
+const { Option } = Select;
+const { RangePicker } = DatePicker;
+
+interface ProjectFormProps {
+  onSubmit: (values: CreateProjectRequest) => void;
+  onCancel: () => void;
+  loading?: boolean;
+  initialValues?: Partial<CreateProjectRequest>;
+  users?: User[]; // 用于选择项目经理和市场人员
+}
+
+const ProjectForm: React.FC<ProjectFormProps> = ({
+  onSubmit,
+  onCancel,
+  loading = false,
+  initialValues,
+  users = [],
+}) => {
+  const [form] = Form.useForm();
+  const [activeTab, setActiveTab] = useState('basic');
+
+  useEffect(() => {
+    if (initialValues) {
+      const formValues = {
+        ...initialValues,
+        dateRange: initialValues.startDate && initialValues.endDate
+          ? [dayjs(initialValues.startDate), dayjs(initialValues.endDate)]
+          : undefined,
+      };
+      form.setFieldsValue(formValues);
+    }
+  }, [initialValues, form]);
+
+  const handleSubmit = async (values: any) => {
+    try {
+      const { dateRange, ...otherValues } = values;
+      
+      const formData = {
+        ...otherValues,
+        startDate: dateRange?.[0]?.format('YYYY-MM-DD'),
+        endDate: dateRange?.[1]?.format('YYYY-MM-DD'),
+      };
+      
+      await onSubmit(formData);
+      form.resetFields();
+    } catch (error) {
+      message.error('提交失败，请重试');
+    }
+  };
+
+  const tabItems = [
+    {
+      key: 'basic',
+      label: '项目基础信息',
+      children: (
+        <div className="space-y-4">
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="name"
+                label="项目名称"
+                rules={[{ required: true, message: '请输入项目名称' }]}
+              >
+                <Input placeholder="请输入项目名称" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="budget"
+                label="金额（万元）"
+              >
+                <InputNumber
+                  className="w-full"
+                  placeholder="请输入项目金额"
+                  min={0}
+                  precision={2}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Form.Item
+            name="projectIntro"
+            label="项目简介"
+          >
+            <TextArea rows={4} placeholder="请输入项目简介" />
+          </Form.Item>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="projectManagerId"
+                label="项目经理"
+              >
+                <Select
+                  placeholder="请选择项目经理"
+                  showSearch
+                  optionFilterProp="children"
+                  allowClear
+                >
+                  {users.map(user => (
+                    <Option key={user.id} value={user.id}>
+                      {user.name} ({user.email})
+                    </Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="marketStaffId"
+                label="市场人员"
+              >
+                <Select
+                  placeholder="请选择市场人员"
+                  showSearch
+                  optionFilterProp="children"
+                  allowClear
+                >
+                  {users.map(user => (
+                    <Option key={user.id} value={user.id}>
+                      {user.name} ({user.email})
+                    </Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+        </div>
+      ),
+    },
+    {
+      key: 'progress',
+      label: '项目推动汇报',
+      children: (
+        <div className="space-y-4">
+          <Row gutter={16}>
+            <Col span={8}>
+              <Form.Item
+                name="status"
+                label="项目状态"
+                initialValue={ProjectStatus.LV2}
+              >
+                <Select>
+                  <Option value={ProjectStatus.LV2}>Lv2</Option>
+                  <Option value={ProjectStatus.LV3}>Lv3</Option>
+                  <Option value={ProjectStatus.LV4}>Lv4</Option>
+                  <Option value={ProjectStatus.LV5}>Lv5</Option>
+                  <Option value={ProjectStatus.LV6}>Lv6</Option>
+                  <Option value={ProjectStatus.LV7}>Lv7</Option>
+                  <Option value={ProjectStatus.LV8}>Lv8</Option>
+                  <Option value={ProjectStatus.LV9}>Lv9</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item
+                name="priority"
+                label="项目优先级"
+                initialValue={Priority.MEDIUM}
+              >
+                <Select>
+                  <Option value={Priority.LOW}>低</Option>
+                  <Option value={Priority.MEDIUM}>中</Option>
+                  <Option value={Priority.HIGH}>高</Option>
+                  <Option value={Priority.URGENT}>紧急</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item
+                name="projectOwnership"
+                label="项目归属"
+              >
+                <Select placeholder="请选择项目归属">
+                  <Option value={ProjectOwnership.EQUIPMENT_SALES}>设备销售</Option>
+                  <Option value={ProjectOwnership.OPERATION}>运营</Option>
+                  <Option value={ProjectOwnership.INDUSTRY_SERVICE}>产业服务</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Form.Item
+            name="milestones"
+            label="里程碑事件"
+          >
+            <TextArea
+              rows={3}
+              placeholder="请输入里程碑事件"
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="weeklyWork"
+            label="本周工作"
+          >
+            <TextArea
+              rows={3}
+              placeholder="请输入本周工作内容"
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="nextWeekPlan"
+            label="下周工作计划"
+          >
+            <TextArea
+              rows={3}
+              placeholder="请输入下周工作计划"
+            />
+          </Form.Item>
+        </div>
+      ),
+    },
+
+     {
+       key: 'financial',
+      label: '经济测算',
+      children: (
+        <div className="space-y-4">
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="materialCost"
+                label="物料成本（万元）"
+              >
+                <InputNumber
+                  className="w-full"
+                  placeholder="请输入物料成本"
+                  min={0}
+                  precision={2}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="deliveryCost"
+                label="交付成本（万元）"
+              >
+                <InputNumber
+                  className="w-full"
+                  placeholder="请输入交付成本"
+                  min={0}
+                  precision={2}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="contractAmount"
+                label="合同金额（万元）"
+              >
+                <InputNumber
+                  className="w-full"
+                  placeholder="请输入合同金额"
+                  min={0}
+                  precision={2}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="grossProfit"
+                label="毛利（万元）"
+              >
+                <InputNumber
+                  className="w-full"
+                  placeholder="请输入毛利"
+                  precision={2}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Form.Item
+            name="grossProfitRate"
+            label="毛利率（%）"
+          >
+            <InputNumber
+              className="w-full"
+              placeholder="请输入毛利率"
+              min={0}
+              max={100}
+              precision={2}
+            />
+          </Form.Item>
+        </div>
+      ),
+    },
+    {
+      key: 'team',
+      label: '团队分工',
+      children: (
+        <div className="space-y-6">
+          {/* 第一阶段团队 */}
+          <Card title="第一阶段团队" size="small">
+            <Form.List name="teamPhase1">
+              {(fields, { add, remove }) => (
+                <>
+                  {fields.map(({ key, name, ...restField }) => (
+                    <Row key={key} gutter={16} align="middle">
+                      <Col span={8}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, 'userId']}
+                          label="团队成员"
+                        >
+                          <Select placeholder="选择团队成员">
+                            {users.map(user => (
+                              <Option key={user.id} value={user.id}>
+                                {user.name}
+                              </Option>
+                            ))}
+                          </Select>
+                        </Form.Item>
+                      </Col>
+                      <Col span={6}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, 'role']}
+                          label="角色"
+                        >
+                          <Input placeholder="角色" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, 'responsibilities']}
+                          label="职责"
+                        >
+                          <Input placeholder="职责描述" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={2}>
+                        <MinusCircleOutlined onClick={() => remove(name)} />
+                      </Col>
+                    </Row>
+                  ))}
+                  <Form.Item>
+                    <Button
+                      type="dashed"
+                      onClick={() => add()}
+                      block
+                      icon={<PlusOutlined />}
+                    >
+                      添加第一阶段团队成员
+                    </Button>
+                  </Form.Item>
+                </>
+              )}
+            </Form.List>
+          </Card>
+
+          {/* 第二阶段团队 */}
+          <Card title="第二阶段团队" size="small">
+            <Form.List name="teamPhase2">
+              {(fields, { add, remove }) => (
+                <>
+                  {fields.map(({ key, name, ...restField }) => (
+                    <Row key={key} gutter={16} align="middle">
+                      <Col span={8}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, 'userId']}
+                          label="团队成员"
+                        >
+                          <Select placeholder="选择团队成员">
+                            {users.map(user => (
+                              <Option key={user.id} value={user.id}>
+                                {user.name}
+                              </Option>
+                            ))}
+                          </Select>
+                        </Form.Item>
+                      </Col>
+                      <Col span={6}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, 'role']}
+                          label="角色"
+                        >
+                          <Input placeholder="角色" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, 'responsibilities']}
+                          label="职责"
+                        >
+                          <Input placeholder="职责描述" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={2}>
+                        <MinusCircleOutlined onClick={() => remove(name)} />
+                      </Col>
+                    </Row>
+                  ))}
+                  <Form.Item>
+                    <Button
+                      type="dashed"
+                      onClick={() => add()}
+                      block
+                      icon={<PlusOutlined />}
+                    >
+                      添加第二阶段团队成员
+                    </Button>
+                  </Form.Item>
+                </>
+              )}
+            </Form.List>
+          </Card>
+
+          {/* 第三阶段团队 */}
+          <Card title="第三阶段团队" size="small">
+            <Form.List name="teamPhase3">
+              {(fields, { add, remove }) => (
+                <>
+                  {fields.map(({ key, name, ...restField }) => (
+                    <Row key={key} gutter={16} align="middle">
+                      <Col span={8}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, 'userId']}
+                          label="团队成员"
+                        >
+                          <Select placeholder="选择团队成员">
+                            {users.map(user => (
+                              <Option key={user.id} value={user.id}>
+                                {user.name}
+                              </Option>
+                            ))}
+                          </Select>
+                        </Form.Item>
+                      </Col>
+                      <Col span={6}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, 'role']}
+                          label="角色"
+                        >
+                          <Input placeholder="角色" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item
+                          {...restField}
+                          name={[name, 'responsibilities']}
+                          label="职责"
+                        >
+                          <Input placeholder="职责描述" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={2}>
+                        <MinusCircleOutlined onClick={() => remove(name)} />
+                      </Col>
+                    </Row>
+                  ))}
+                  <Form.Item>
+                    <Button
+                      type="dashed"
+                      onClick={() => add()}
+                      block
+                      icon={<PlusOutlined />}
+                    >
+                      添加第三阶段团队成员
+                    </Button>
+                  </Form.Item>
+                </>
+              )}
+            </Form.List>
+          </Card>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <Form
+      form={form}
+      layout="vertical"
+      onFinish={handleSubmit}
+      className="project-form"
+    >
+      <Tabs
+        activeKey={activeTab}
+        onChange={setActiveTab}
+        items={tabItems}
+        className="mb-6"
+      />
+
+      <Divider />
+
+      <Form.Item className="mb-0 text-right">
+        <Space>
+          <Button onClick={onCancel}>
+            取消
+          </Button>
+          <Button type="primary" htmlType="submit" loading={loading}>
+            创建项目
+          </Button>
+        </Space>
+      </Form.Item>
+    </Form>
+  );
+};
+
+export default ProjectForm;

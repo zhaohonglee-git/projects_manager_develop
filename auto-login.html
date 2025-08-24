@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>自动登录</title>
+</head>
+<body>
+    <h1>正在自动登录...</h1>
+    <div id="status">正在处理...</div>
+
+    <script>
+        async function autoLogin() {
+            const statusDiv = document.getElementById('status');
+            
+            try {
+                statusDiv.innerHTML = '正在登录管理员账户...';
+                
+                // 使用管理员账户登录
+                const response = await fetch('http://localhost:3001/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@example.com',
+                        password: 'admin123'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    statusDiv.innerHTML = '登录成功！正在设置认证状态...';
+                    
+                    // 保存到localStorage
+                    localStorage.setItem('token', data.data.token);
+                    localStorage.setItem('user', JSON.stringify(data.data.user));
+                    
+                    // 设置zustand store的认证状态
+                    const authStorage = {
+                        state: {
+                            user: data.data.user,
+                            token: data.data.token,
+                            isAuthenticated: true
+                        },
+                        version: 0
+                    };
+                    
+                    localStorage.setItem('auth-storage', JSON.stringify(authStorage));
+                    
+                    statusDiv.innerHTML = '认证状态设置完成！正在跳转到主应用...';
+                    
+                    // 等待一秒后跳转
+                    setTimeout(() => {
+                        window.location.href = 'http://localhost:3000';
+                    }, 1000);
+                    
+                } else {
+                    statusDiv.innerHTML = '登录失败: ' + (data.message || data.error);
+                }
+                
+            } catch (error) {
+                statusDiv.innerHTML = '登录过程中发生错误: ' + error.message;
+                console.error('登录错误:', error);
+            }
+        }
+        
+        // 页面加载后自动执行登录
+        window.onload = autoLogin;
+    </script>
+</body>
+</html>

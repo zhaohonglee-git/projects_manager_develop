@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Frontend Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .error { color: red; }
+        .success { color: green; }
+        .info { color: blue; }
+        pre { background: #f5f5f5; padding: 10px; overflow: auto; }
+    </style>
+</head>
+<body>
+    <h1>Frontend Debug Tool</h1>
+    
+    <div class="section">
+        <h2>1. LocalStorage Check</h2>
+        <div id="localStorage-result"></div>
+    </div>
+    
+    <div class="section">
+        <h2>2. API Test</h2>
+        <button onclick="testAPI()">Test API Calls</button>
+        <div id="api-result"></div>
+    </div>
+    
+    <div class="section">
+        <h2>3. Auto Login & Redirect</h2>
+        <button onclick="autoLogin()">Auto Login</button>
+        <div id="login-result"></div>
+    </div>
+    
+    <script>
+        // 检查localStorage
+        function checkLocalStorage() {
+            const result = document.getElementById('localStorage-result');
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            const authStorage = localStorage.getItem('auth-storage');
+            
+            let html = '';
+            
+            if (token) {
+                html += `<div class="success">✅ Token found: ${token.substring(0, 20)}...</div>`;
+            } else {
+                html += `<div class="error">❌ No token found</div>`;
+            }
+            
+            if (user) {
+                html += `<div class="success">✅ User found:</div><pre>${user}</pre>`;
+            } else {
+                html += `<div class="error">❌ No user found</div>`;
+            }
+            
+            if (authStorage) {
+                html += `<div class="success">✅ Auth storage found:</div><pre>${authStorage}</pre>`;
+            } else {
+                html += `<div class="error">❌ No auth storage found</div>`;
+            }
+            
+            result.innerHTML = html;
+        }
+        
+        // 测试API
+        async function testAPI() {
+            const result = document.getElementById('api-result');
+            result.innerHTML = '<div class="info">Testing API...</div>';
+            
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    result.innerHTML = '<div class="error">❌ No token found, please login first</div>';
+                    return;
+                }
+                
+                // 测试 /auth/me
+                const meResponse = await fetch('http://localhost:3001/api/auth/me', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const meData = await meResponse.json();
+                
+                let html = '';
+                if (meData.success) {
+                    html += '<div class="success">✅ /auth/me successful</div>';
+                    html += `<pre>${JSON.stringify(meData.data, null, 2)}</pre>`;
+                } else {
+                    html += '<div class="error">❌ /auth/me failed</div>';
+                    html += `<pre>${JSON.stringify(meData, null, 2)}</pre>`;
+                }
+                
+                // 测试 /projects
+                const projectsResponse = await fetch('http://localhost:3001/api/projects', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const projectsData = await projectsResponse.json();
+                
+                if (projectsData.success) {
+                    html += '<div class="success">✅ /projects successful</div>';
+                    html += `<div>Found ${projectsData.data.length} projects</div>`;
+                    html += `<pre>${JSON.stringify(projectsData, null, 2)}</pre>`;
+                } else {
+                    html += '<div class="error">❌ /projects failed</div>';
+                    html += `<pre>${JSON.stringify(projectsData, null, 2)}</pre>`;
+                }
+                
+                result.innerHTML = html;
+                
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ API test failed: ${error.message}</div>`;
+            }
+        }
+        
+        // 自动登录
+        async function autoLogin() {
+            const result = document.getElementById('login-result');
+            result.innerHTML = '<div class="info">Logging in...</div>';
+            
+            try {
+                const loginResponse = await fetch('http://localhost:3001/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@example.com',
+                        password: 'admin123'
+                    })
+                });
+                
+                const loginData = await loginResponse.json();
+                
+                if (loginData.success) {
+                    // 保存到localStorage
+                    localStorage.setItem('token', loginData.data.token);
+                    localStorage.setItem('user', JSON.stringify(loginData.data.user));
+                    
+                    // 设置zustand store
+                    localStorage.setItem('auth-storage', JSON.stringify({
+                        state: {
+                            user: loginData.data.user,
+                            token: loginData.data.token,
+                            isAuthenticated: true
+                        },
+                        version: 0
+                    }));
+                    
+                    result.innerHTML = '<div class="success">✅ Login successful! Redirecting...</div>';
+                    
+                    // 刷新localStorage检查
+                    checkLocalStorage();
+                    
+                    // 跳转到主应用
+                    setTimeout(() => {
+                        window.open('http://localhost:3000', '_blank');
+                    }, 1000);
+                    
+                } else {
+                    result.innerHTML = `<div class="error">❌ Login failed: ${loginData.error}</div>`;
+                }
+                
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ Login error: ${error.message}</div>`;
+            }
+        }
+        
+        // 页面加载时检查localStorage
+        checkLocalStorage();
+    </script>
+</body>
+</html>

@@ -1,0 +1,399 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import prisma from '../lib/db';
+import { authenticateToken, AuthRequest } from '../middleware/auth';
+
+const router = Router();
+
+// 验证schemas
+const createProjectSchema = z.object({
+  name: z.string().min(1, 'Project name is required'),
+  description: z.string().optional(),
+  status: z.enum(['LV2', 'LV3', 'LV4', 'LV5', 'LV6', 'LV7', 'LV8', 'LV9']).optional(),
+  priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+  
+  // 项目基础信息
+  budget: z.number().optional(), // 金额（万元）
+  projectIntro: z.string().optional(), // 项目简介
+  projectManagerId: z.string().optional(), // 项目经理
+  marketStaffId: z.string().optional(), // 市场人员
+  
+  // 项目推动汇报
+  projectOwnership: z.enum(['EQUIPMENT_SALES', 'OPERATION', 'INDUSTRY_SERVICE']).optional(), // 项目归属
+  milestones: z.string().optional(), // 里程碑事件
+  weeklyWork: z.string().optional(), // 本周工作
+  nextWeekPlan: z.string().optional(), // 下周工作计划
+  
+
+  
+  // 经济测算
+  materialCost: z.number().optional(), // 物料成本（万元）
+  deliveryCost: z.number().optional(), // 交付成本（万元）
+  contractAmount: z.number().optional(), // 合同金额（万元）
+  grossProfit: z.number().optional(), // 毛利（万元）
+  grossProfitRate: z.number().optional(), // 毛利率
+  
+  // 保留的字段
+  supportTime: z.string().optional(),
+});
+
+const updateProjectSchema = createProjectSchema.partial().extend({
+  progress: z.number().min(0).max(100).optional()
+}).omit({ name: true }); // 项目名称创建后不可修改
+
+// 获取所有项目
+router.get('/', authenticateToken, async (req: AuthRequest, res) => {
+  try {
+    const { page = '1', limit = '10', status, priority, search } = req.query;
+    const pageNum = parseInt(page as string);
+    const limitNum = parseInt(limit as string);
+    const skip = (pageNum - 1) * limitNum;
+
+    // 构建查询条件
+    const where: any = {};
+    
+    // 普通用户只能看到自己的项目，管理员可以看到所有项目
+    if (req.user!.role !== 'ADMIN') {
+      where.ownerId = req.user!.id;
+    }
+
+    if (status) {
+      where.status = status;
+    }
+
+    if (priority) {
+      where.priority = priority;
+    }
+
+    if (search) {
+      where.OR = [
+        { name: { contains: search as string, mode: 'insensitive' } },
+        { description: { contains: search as string, mode: 'insensitive' } },
+      ];
+    }
+
+    const [projects, total] = await Promise.all([
+      prisma.project.findMany({
+        where,
+        skip,
+        take: limitNum,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          owner: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            }
+          },
+          projectManager: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            }
+          },
+          marketStaff: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            }
+          }
+        }
+      }),
+      prisma.project.count({ where })
+    ]);
+
+    res.json({
+      success: true,
+      data: projects,
+      pagination: {
+        page: pageNum,
+        limit: limitNum,
+        total,
+        totalPages: Math.ceil(total / limitNum),
+      }
+    });
+  } catch (error) {
+    console.error('Get projects error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// 获取单个项目
+router.get('/:id', authenticateToken, async (req: AuthRequest, res) => {
+  try {
+    const { id } = req.params;
+
+    // 先检查项目是否存在
+    const project = await prisma.project.findUnique({
+      where: { id },
+      include: {
+        owner: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          }
+        },
+        projectManager: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          }
+        },
+        marketStaff: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          }
+        }
+      }
+    });
+
+    if (!project) {
+      return res.status(404).json({ error: 'Project not found' });
+    }
+
+    // 检查权限：管理员可以访问所有项目，普通用户只能访问自己的项目
+    if (req.user!.role !== 'ADMIN' && project.ownerId !== req.user!.id) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    res.json({
+      success: true,
+      data: project
+    });
+  } catch (error) {
+    console.error('Get project error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// 创建项目
+router.post('/', authenticateToken, async (req: AuthRequest, res) => {
+  try {
+    const validatedData = createProjectSchema.parse(req.body);
+    const { startDate, endDate, ...projectData } = validatedData;
+
+    const project = await prisma.project.create({
+      data: {
+        ...projectData,
+        startDate: startDate ? new Date(startDate) : null,
+        endDate: endDate ? new Date(endDate) : null,
+        ownerId: req.user!.id,
+      },
+      include: {
+        owner: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          }
+        },
+        projectManager: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          }
+        },
+        marketStaff: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          }
+        }
+      }
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'Project created successfully',
+      data: project
+    });
+  } catch (error: any) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({
+        error: 'Validation failed',
+        details: error.issues
+      });
+    }
+    console.error('Create project error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// 更新项目
+router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
+  try {
+    const { id } = req.params;
+    const validatedData = updateProjectSchema.parse(req.body);
+    const { startDate, endDate, ...projectData } = validatedData;
+
+    // 先检查项目是否存在
+    const existingProject = await prisma.project.findUnique({
+      where: { id }
+    });
+
+    if (!existingProject) {
+      return res.status(404).json({ error: 'Project not found' });
+    }
+
+    // 检查权限：管理员可以访问所有项目，普通用户只能访问自己的项目
+    if (req.user!.role !== 'ADMIN' && existingProject.ownerId !== req.user!.id) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    const project = await prisma.project.update({
+      where: { id },
+      data: {
+        ...projectData,
+        startDate: startDate ? new Date(startDate) : undefined,
+        endDate: endDate ? new Date(endDate) : undefined,
+      },
+      include: {
+        owner: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          }
+        },
+        projectManager: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          }
+        },
+        marketStaff: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          }
+        }
+      }
+    });
+
+    res.json({
+      success: true,
+      message: 'Project updated successfully',
+      data: project
+    });
+  } catch (error: any) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ 
+        error: 'Validation failed', 
+        details: error.issues 
+      });
+    }
+    console.error('Update project error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// 删除项目
+router.delete('/:id', authenticateToken, async (req: AuthRequest, res) => {
+  try {
+    const { id } = req.params;
+
+    // 先检查项目是否存在
+    const existingProject = await prisma.project.findUnique({
+      where: { id }
+    });
+
+    if (!existingProject) {
+      return res.status(404).json({ error: 'Project not found' });
+    }
+
+    // 检查权限：管理员可以访问所有项目，普通用户只能访问自己的项目
+    if (req.user!.role !== 'ADMIN' && existingProject.ownerId !== req.user!.id) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    await prisma.project.delete({
+      where: { id }
+    });
+
+    res.json({
+      success: true,
+      message: 'Project deleted successfully'
+    });
+  } catch (error) {
+    console.error('Delete project error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// 更新项目进度
+router.patch('/:id/progress', authenticateToken, async (req: AuthRequest, res) => {
+  try {
+    const { id } = req.params;
+    const { progress } = req.body;
+
+    if (typeof progress !== 'number' || progress < 0 || progress > 100) {
+      return res.status(400).json({ error: 'Progress must be a number between 0 and 100' });
+    }
+
+    // 先检查项目是否存在
+    const existingProject = await prisma.project.findUnique({
+      where: { id }
+    });
+
+    if (!existingProject) {
+      return res.status(404).json({ error: 'Project not found' });
+    }
+
+    // 检查权限：管理员可以访问所有项目，普通用户只能访问自己的项目
+    if (req.user!.role !== 'ADMIN' && existingProject.ownerId !== req.user!.id) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    const project = await prisma.project.update({
+      where: { id },
+      data: { progress },
+      include: {
+        owner: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          }
+        },
+        projectManager: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          }
+        },
+        marketStaff: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          }
+        }
+      }
+    });
+
+    res.json({
+      success: true,
+      message: 'Project progress updated successfully',
+      data: project
+    });
+  } catch (error) {
+    console.error('Update project progress error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+export default router;
