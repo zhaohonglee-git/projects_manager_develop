@@ -374,7 +374,7 @@ const ProjectDetail: React.FC = () => {
                     <Descriptions.Item label="交付成本">
                       {formatAmountToWan(currentProject.deliveryCost)}
                     </Descriptions.Item>
-                    <Descriptions.Item label="合同金额">
+                    <Descriptions.Item label="合同金额（万元）">
                       {formatAmountToWan(currentProject.contractAmount)}
                     </Descriptions.Item>
                     <Descriptions.Item label="毛利">

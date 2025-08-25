@@ -263,7 +263,7 @@ const ProjectList: React.FC = () => {
       ),
     },
     {
-      title: '合同金额',
+      title: '合同金额（万元）',
       dataIndex: 'contractAmount',
       key: 'contractAmount',
       sorter: true,

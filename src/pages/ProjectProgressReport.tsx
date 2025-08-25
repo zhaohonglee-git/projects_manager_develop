@@ -158,7 +158,7 @@ const ProjectProgressReport: React.FC = () => {
           <Descriptions.Item label="市场人员">
             {currentProject.marketStaff?.name || '未指定'}
           </Descriptions.Item>
-          <Descriptions.Item label="合同金额">
+          <Descriptions.Item label="合同金额（万元）">
             {formatAmountToWan(currentProject.contractAmount)}
           </Descriptions.Item>
           <Descriptions.Item label="项目状态">

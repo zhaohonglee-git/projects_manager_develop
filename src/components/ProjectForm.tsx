@@ -117,7 +117,44 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
               <Form.Item
                 name="name"
                 label="项目名称"
-                rules={[{ required: true, message: '请输入项目名称' }]}
+                rules={[
+                  { required: true, message: '请输入项目名称' },
+                  {
+                    validator: async (_, value) => {
+                      if (!value || !value.trim()) {
+                        return Promise.resolve();
+                      }
+
+                      try {
+                        const response = await fetch('/api/projects/check-name', {
+                          method: 'POST',
+                          headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                          },
+                          body: JSON.stringify({
+                            name: value.trim(),
+                            excludeId: isEdit ? initialValues?.id : undefined,
+                          }),
+                        });
+
+                        if (!response.ok) {
+                          throw new Error('网络请求失败');
+                        }
+
+                        const data = await response.json();
+                        if (data.isDuplicate) {
+                          return Promise.reject(new Error(data.message));
+                        }
+                        return Promise.resolve();
+                      } catch (error) {
+                        console.error('项目名称验证失败:', error);
+                        // 网络错误时不阻止提交，只在控制台记录错误
+                        return Promise.resolve();
+                      }
+                    },
+                  },
+                ]}
               >
                 <Input placeholder="请输入项目名称" />
               </Form.Item>

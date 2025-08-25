@@ -236,13 +236,30 @@ router.get('/:id', authenticateToken, async (req: AuthRequest, res) => {
 router.post('/', authenticateToken, async (req: AuthRequest, res) => {
   try {
     const validatedData = createProjectSchema.parse(req.body);
-    const { startDate, endDate, ...projectData } = validatedData;
+    const { startDate, endDate, name, ...projectData } = validatedData;
+
+    // 检查项目名称是否重复
+    if (name) {
+      const existingProject = await prisma.project.findFirst({
+        where: {
+          name: name.trim(),
+        },
+      });
+
+      if (existingProject) {
+        return res.status(400).json({
+          error: '项目名称已存在，请核实后重新输入',
+          code: 'DUPLICATE_NAME'
+        });
+      }
+    }
 
     const { projectManagerId, marketStaffId, ...restProjectData } = projectData;
     
     const project = await prisma.project.create({
       data: {
         ...restProjectData,
+        name,
         startDate: startDate ? new Date(startDate) : null,
         endDate: endDate ? new Date(endDate) : null,
         owner: { connect: { id: req.user!.id } },
@@ -303,7 +320,7 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
     });
     
     const validatedData = updateProjectSchema.parse(req.body);
-    const { startDate, endDate, name, ...projectData } = validatedData; // 排除name字段，防止项目名称被修改
+    const { startDate, endDate, name, ...projectData } = validatedData;
     
     console.log('Validated data:', validatedData);
     console.log('Project data after excluding name:', projectData);
@@ -322,12 +339,30 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
       return res.status(403).json({ error: 'Access denied' });
     }
 
+    // 如果要更新项目名称，检查是否与其他项目重复
+    if (name && name.trim() !== existingProject.name) {
+      const duplicateProject = await prisma.project.findFirst({
+        where: {
+          name: name.trim(),
+          id: { not: id }, // 排除当前项目
+        },
+      });
+
+      if (duplicateProject) {
+        return res.status(400).json({
+          error: '项目名称已存在，请核实后重新输入',
+          code: 'DUPLICATE_NAME'
+        });
+      }
+    }
+
     const { projectManagerId, marketStaffId, ...restProjectData } = projectData;
     
     const project = await prisma.project.update({
       where: { id },
       data: {
         ...restProjectData,
+        ...(name && { name }),
         startDate: startDate ? new Date(startDate) : undefined,
         endDate: endDate ? new Date(endDate) : undefined,
         ...(projectManagerId !== undefined && {
@@ -384,6 +419,38 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
       error: error.message,
       stack: error.stack
     });
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// 检查项目名称是否重复
+router.post('/check-name', authenticateToken, async (req: AuthRequest, res) => {
+  try {
+    const { name, excludeId } = req.body;
+
+    if (!name || !name.trim()) {
+      return res.status(400).json({ error: 'Project name is required' });
+    }
+
+    const whereCondition: any = {
+      name: name.trim(),
+    };
+
+    // 如果提供了excludeId，则排除该项目（用于编辑时检查）
+    if (excludeId) {
+      whereCondition.id = { not: excludeId };
+    }
+
+    const existingProject = await prisma.project.findFirst({
+      where: whereCondition,
+    });
+
+    res.json({
+      isDuplicate: !!existingProject,
+      message: existingProject ? '项目名称已存在，请核实后重新输入' : '项目名称可用'
+    });
+  } catch (error) {
+    console.error('Check project name error:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

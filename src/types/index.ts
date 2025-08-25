@@ -36,7 +36,7 @@ export interface Project {
   projectIntro?: string;          // 项目简介
   supportTime?: string;           // 支持时间
   projectOwnership?: ProjectOwnership; // 项目归属
-  budget?: number;                // 预算金额（数据库存储：元，前端显示：万元）
+  budget?: number;                // 项目预计金额（数值，单位：万元）
   
   // 人员信息
   projectManagerId?: string;      // 项目经理ID
