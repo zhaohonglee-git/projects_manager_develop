@@ -59,6 +59,8 @@ const ProjectList: React.FC = () => {
   const [form] = Form.useForm();
   const [weeklyProgress, setWeeklyProgress] = useState<Record<string, boolean>>({});
   const [showOnlyWeeklyProgress, setShowOnlyWeeklyProgress] = useState(false);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
+  const [selectedProjects, setSelectedProjects] = useState<Project[]>([]);
 
   useEffect(() => {
     fetchProjects();
@@ -195,7 +197,59 @@ const ProjectList: React.FC = () => {
     return colors[priority];
   };
 
+  // 处理行选择
+  const onSelectChange = (newSelectedRowKeys: React.Key[], newSelectedRows: Project[]) => {
+    setSelectedRowKeys(newSelectedRowKeys as string[]);
+    setSelectedProjects(newSelectedRows);
+  };
+
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: onSelectChange,
+    getCheckboxProps: (record: Project) => ({
+      name: record.name,
+    }),
+  };
+
+  // 批量操作处理
+  const handleBatchDelete = () => {
+    if (selectedProjects.length === 0) {
+      message.warning('请先选择要删除的项目');
+      return;
+    }
+    
+    Modal.confirm({
+      title: '批量删除确认',
+      content: `确定要删除选中的 ${selectedProjects.length} 个项目吗？此操作不可恢复。`,
+      okText: '删除',
+      okType: 'danger',
+      cancelText: '取消',
+      onOk: async () => {
+        try {
+          for (const project of selectedProjects) {
+            await deleteProject(project.id);
+          }
+          message.success(`成功删除 ${selectedProjects.length} 个项目！`);
+          setSelectedRowKeys([]);
+          setSelectedProjects([]);
+        } catch (error: any) {
+          message.error('批量删除失败：' + error.message);
+        }
+      },
+    });
+  };
+
   const columns = [
+    {
+      title: '序号',
+      key: 'index',
+      width: 60,
+      fixed: 'left' as const,
+      render: (_: any, __: any, index: number) => {
+        const { current = 1, pageSize = 10 } = pagination;
+        return (current - 1) * pageSize + index + 1;
+      },
+    },
     {
       title: '项目名称',
       dataIndex: 'name',
@@ -409,6 +463,37 @@ const ProjectList: React.FC = () => {
               </Space>
             </Col>
           </Row>
+          
+          {/* 批量操作区域 */}
+          {selectedRowKeys.length > 0 && (
+            <Row className="mb-4">
+              <Col span={24}>
+                <div className="bg-blue-50 p-3 rounded border border-blue-200">
+                  <Space>
+                    <span className="text-sm text-blue-600">
+                      已选择 {selectedRowKeys.length} 个项目
+                    </span>
+                    <Button 
+                      size="small" 
+                      danger 
+                      onClick={handleBatchDelete}
+                    >
+                      批量删除
+                    </Button>
+                    <Button 
+                      size="small" 
+                      onClick={() => {
+                        setSelectedRowKeys([]);
+                        setSelectedProjects([]);
+                      }}
+                    >
+                      取消选择
+                    </Button>
+                  </Space>
+                </div>
+              </Col>
+            </Row>
+          )}
         </div>
 
         <Table
@@ -416,7 +501,8 @@ const ProjectList: React.FC = () => {
           dataSource={showOnlyWeeklyProgress ? projects.filter(project => weeklyProgress[project.id]) : projects}
           rowKey="id"
           loading={isLoading}
-          scroll={{ x: 1200 }}
+          scroll={{ x: 1300 }}
+          rowSelection={rowSelection}
           pagination={{
             current: pagination.page,
             pageSize: pagination.limit,

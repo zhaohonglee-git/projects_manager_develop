@@ -99,6 +99,12 @@ const Dashboard: React.FC = () => {
 
   const recentProjectsColumns = [
     {
+      title: '序号',
+      key: 'index',
+      width: 60,
+      render: (_: any, __: any, index: number) => index + 1,
+    },
+    {
       title: '项目名称',
       dataIndex: 'name',
       key: 'name',
@@ -217,6 +223,7 @@ const Dashboard: React.FC = () => {
               pagination={false}
               size="small"
               scroll={{ x: 800 }}
+              rowKey="id"
             />
           </Card>
         </Col>
