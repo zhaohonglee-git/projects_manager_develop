@@ -161,6 +161,15 @@ const ProjectProgressReport: React.FC = () => {
           <Descriptions.Item label="合同金额（万元）">
             {formatAmountToWan(currentProject.contractAmount)}
           </Descriptions.Item>
+          <Descriptions.Item label="物料成本（万元）">
+            {formatAmountToWan(currentProject.materialCost)}
+          </Descriptions.Item>
+          <Descriptions.Item label="交付成本（万元）">
+            {formatAmountToWan(currentProject.deliveryCost)}
+          </Descriptions.Item>
+          <Descriptions.Item label="毛利（万元）">
+            {formatAmountToWan(currentProject.grossProfit)}
+          </Descriptions.Item>
           <Descriptions.Item label="项目状态">
             {currentProject.status}
           </Descriptions.Item>
