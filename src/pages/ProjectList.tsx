@@ -246,8 +246,8 @@ const ProjectList: React.FC = () => {
       width: 60,
       fixed: 'left' as const,
       render: (_: any, __: any, index: number) => {
-        const { current = 1, pageSize = 10 } = pagination;
-        return (current - 1) * pageSize + index + 1;
+        const { page = 1, limit = 10 } = pagination;
+        return (page - 1) * limit + index + 1;
       },
     },
     {

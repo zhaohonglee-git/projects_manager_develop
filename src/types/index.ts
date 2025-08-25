@@ -55,6 +55,8 @@ export interface Project {
   milestones?: any;               // 里程碑事件
   weeklyWork?: string;            // 本周工作
   nextWeekPlan?: string;          // 下周项目推动工作简报
+  weeklyWorkLastEditedAt?: string; // 本周工作最后编辑时间
+  nextWeekPlanLastEditedAt?: string; // 下周工作计划最后编辑时间
   
   // 团队分工
   firstStageTeam?: TeamMember[];  // 售前方案支持阶段
@@ -140,6 +142,8 @@ export interface CreateProjectRequest {
   milestones?: any;
   weeklyWork?: string;
   nextWeekPlan?: string;
+  weeklyWorkLastEditedAt?: string;
+  nextWeekPlanLastEditedAt?: string;
   
   // 团队分工
   firstStageTeam?: TeamMember[];

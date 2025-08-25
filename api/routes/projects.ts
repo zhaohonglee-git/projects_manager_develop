@@ -25,6 +25,8 @@ const createProjectSchema = z.object({
   milestones: z.string().nullable().optional(), // 里程碑事件
   weeklyWork: z.string().nullable().optional(), // 本周工作
   nextWeekPlan: z.string().nullable().optional(), // 下周工作计划
+  weeklyWorkLastEditedAt: z.string().nullable().optional(), // 本周工作最后编辑时间
+  nextWeekPlanLastEditedAt: z.string().nullable().optional(), // 下周工作计划最后编辑时间
   
   // 经济测算
   materialCost: z.number().nullable().optional(), // 物料成本（万元）
@@ -70,6 +72,8 @@ const updateProjectSchema = z.object({
   milestones: z.string().nullable().optional(), // 里程碑事件
   weeklyWork: z.string().nullable().optional(), // 本周工作
   nextWeekPlan: z.string().nullable().optional(), // 下周工作计划
+  weeklyWorkLastEditedAt: z.string().nullable().optional(), // 本周工作最后编辑时间
+  nextWeekPlanLastEditedAt: z.string().nullable().optional(), // 下周工作计划最后编辑时间
   
   // 经济测算
   materialCost: z.number().nullable().optional(), // 物料成本（万元）

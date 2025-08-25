@@ -66,6 +66,8 @@ model Project {
   milestones       Json?   // 里程碑事件 (JSON格式存储)
   weeklyWork       String? // 本周工作
   nextWeekPlan     String? // 下周项目推动工作简报
+  weeklyWorkLastEditedAt     DateTime? // 本周工作最后编辑时间
+  nextWeekPlanLastEditedAt   DateTime? // 下周工作计划最后编辑时间
   
   // 团队分工
   firstStageTeam   Json?   // 售前方案支持阶段团队 (JSON格式存储)

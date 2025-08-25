@@ -27,7 +27,7 @@ interface ProjectFormProps {
   onSubmit: (values: CreateProjectRequest) => void;
   onCancel: () => void;
   loading?: boolean;
-  initialValues?: Partial<CreateProjectRequest>;
+  initialValues?: Partial<CreateProjectRequest & {id: string}>;
   users?: User[]; // 用于选择项目经理和市场人员
   isEdit?: boolean; // 是否为编辑模式
 }

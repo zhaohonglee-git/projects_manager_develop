@@ -11,11 +11,13 @@ import {
   message,
   Spin,
   Divider,
+  Typography,
 } from 'antd';
 import {
   ArrowLeftOutlined,
   SaveOutlined,
   EditOutlined,
+  ClockCircleOutlined,
 } from '@ant-design/icons';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useProjectStore } from '../store/projectStore';
@@ -23,6 +25,7 @@ import { Project } from '../types';
 import { formatAmountToWan } from '../utils/formatAmount';
 
 const { TextArea } = Input;
+const { Text } = Typography;
 
 const ProjectProgressReport: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -37,6 +40,8 @@ const ProjectProgressReport: React.FC = () => {
 
   const [form] = Form.useForm();
   const [isEditing, setIsEditing] = useState(false);
+  const [weeklyWorkLastEditedAt, setWeeklyWorkLastEditedAt] = useState<string | undefined>();
+  const [nextWeekPlanLastEditedAt, setNextWeekPlanLastEditedAt] = useState<string | undefined>();
 
   useEffect(() => {
     if (id) {
@@ -54,8 +59,39 @@ const ProjectProgressReport: React.FC = () => {
         weeklyWork: currentProject.weeklyWork || '',
         nextWeekPlan: currentProject.nextWeekPlan || '',
       });
+      // 初始化编辑时间
+      setWeeklyWorkLastEditedAt(currentProject.weeklyWorkLastEditedAt);
+      setNextWeekPlanLastEditedAt(currentProject.nextWeekPlanLastEditedAt);
     }
   }, [currentProject, form]);
+
+  // 格式化时间显示
+  const formatEditTime = (timeString?: string) => {
+    if (!timeString) return '尚未编辑';
+    const date = new Date(timeString);
+    return date.toLocaleString('zh-CN', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  // 处理文本框内容变化
+  const handleWeeklyWorkChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const now = new Date().toISOString();
+    setWeeklyWorkLastEditedAt(now);
+    // 触发表单字段更新
+    form.setFieldValue('weeklyWork', e.target.value);
+  };
+
+  const handleNextWeekPlanChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const now = new Date().toISOString();
+    setNextWeekPlanLastEditedAt(now);
+    // 触发表单字段更新
+    form.setFieldValue('nextWeekPlan', e.target.value);
+  };
 
   const handleSave = async (values: any) => {
     if (!currentProject) return;
@@ -65,6 +101,8 @@ const ProjectProgressReport: React.FC = () => {
         milestones: values.milestones,
         weeklyWork: values.weeklyWork,
         nextWeekPlan: values.nextWeekPlan,
+        weeklyWorkLastEditedAt: weeklyWorkLastEditedAt,
+        nextWeekPlanLastEditedAt: nextWeekPlanLastEditedAt,
       });
       message.success('项目推动简报更新成功！');
       setIsEditing(false);
@@ -222,12 +260,19 @@ const ProjectProgressReport: React.FC = () => {
                 <TextArea
                   rows={6}
                   placeholder="请输入本周的工作内容和完成情况..."
+                  onChange={isEditing ? handleWeeklyWorkChange : undefined}
                   style={{
                     backgroundColor: isEditing ? '#e6f3ff' : '#cce7ff',
                     border: isEditing ? '1px solid #1890ff' : '1px solid #69c0ff'
                   }}
                 />
               </Form.Item>
+              <div className="mb-4">
+                <Text type="secondary" className="flex items-center gap-1">
+                  <ClockCircleOutlined />
+                  最后编辑：{formatEditTime(weeklyWorkLastEditedAt)}
+                </Text>
+              </div>
             </Col>
             <Col span={12}>
               <Form.Item
@@ -240,12 +285,19 @@ const ProjectProgressReport: React.FC = () => {
                 <TextArea
                   rows={6}
                   placeholder="请输入下周的工作计划和目标..."
+                  onChange={isEditing ? handleNextWeekPlanChange : undefined}
                   style={{
                     backgroundColor: isEditing ? '#e6f3ff' : '#cce7ff',
                     border: isEditing ? '1px solid #1890ff' : '1px solid #69c0ff'
                   }}
                 />
               </Form.Item>
+              <div className="mb-4">
+                <Text type="secondary" className="flex items-center gap-1">
+                  <ClockCircleOutlined />
+                  最后编辑：{formatEditTime(nextWeekPlanLastEditedAt)}
+                </Text>
+              </div>
             </Col>
           </Row>
 
@@ -261,9 +313,7 @@ const ProjectProgressReport: React.FC = () => {
                     size="large"
                     icon={<SaveOutlined />}
                     htmlType="submit"
-                  >
-                    保存简报
-                  </Button>
+                  >保存简报</Button>
                 </Space>
               </Col>
             </Row>

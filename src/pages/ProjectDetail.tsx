@@ -19,6 +19,7 @@ import {
   Divider,
   Tabs,
   Spin,
+  Typography,
 } from 'antd';
 import {
   EditOutlined,
@@ -43,6 +44,7 @@ import { formatAmountToWan, formatGrossProfitRate } from '../utils/formatAmount'
 const { Option } = Select;
 const { RangePicker } = DatePicker;
 const { TextArea } = Input;
+const { Text } = Typography;
 
 const ProjectDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -196,6 +198,11 @@ const ProjectDetail: React.FC = () => {
     const today = dayjs();
     const diff = endDate.diff(today, 'day');
     return diff;
+  };
+
+  const formatEditTime = (timestamp: string | null) => {
+    if (!timestamp) return null;
+    return dayjs(timestamp).format('YYYY-MM-DD HH:mm');
   };
 
   const calculateProjectDuration = () => {
@@ -416,7 +423,19 @@ const ProjectDetail: React.FC = () => {
                     <Row gutter={24}>
                       {/* 本周工作 */}
                       <Col span={12}>
-                        <Card title="本周工作" size="small">
+                        <Card 
+                          title={
+                            <div className="flex justify-between items-center">
+                              <span>本周工作</span>
+                              {currentProject.weeklyWorkLastEditedAt && (
+                                <Text type="secondary" className="text-xs">
+                                  最后编辑: {formatEditTime(currentProject.weeklyWorkLastEditedAt)}
+                                </Text>
+                              )}
+                            </div>
+                          } 
+                          size="small"
+                        >
                           <div className="p-4 bg-gray-50 rounded min-h-[150px]">
                             {currentProject.weeklyWork ? (
                               <div className="whitespace-pre-wrap">{currentProject.weeklyWork}</div>
@@ -429,7 +448,19 @@ const ProjectDetail: React.FC = () => {
                       
                       {/* 下周工作计划 */}
                       <Col span={12}>
-                        <Card title="下周工作计划" size="small">
+                        <Card 
+                          title={
+                            <div className="flex justify-between items-center">
+                              <span>下周工作计划</span>
+                              {currentProject.nextWeekPlanLastEditedAt && (
+                                <Text type="secondary" className="text-xs">
+                                  最后编辑: {formatEditTime(currentProject.nextWeekPlanLastEditedAt)}
+                                </Text>
+                              )}
+                            </div>
+                          } 
+                          size="small"
+                        >
                           <div className="p-4 bg-gray-50 rounded min-h-[150px]">
                             {currentProject.nextWeekPlan ? (
                               <div className="whitespace-pre-wrap">{currentProject.nextWeekPlan}</div>
