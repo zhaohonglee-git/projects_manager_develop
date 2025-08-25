@@ -67,7 +67,10 @@ model Project {
   weeklyWork       String? // 本周工作
   nextWeekPlan     String? // 下周项目推动工作简报
   
-
+  // 团队分工
+  firstStageTeam   Json?   // 售前方案支持阶段团队 (JSON格式存储)
+  secondStageTeam  Json?   // 招投标支持阶段团队 (JSON格式存储)
+  thirdStageTeam   Json?   // 细化设计阶段团队 (JSON格式存储)
   
   // Relations
   ownerId     String

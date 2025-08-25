@@ -149,9 +149,12 @@ const ProjectProgressReport: React.FC = () => {
           <Descriptions.Item label="项目名称" span={2}>
             <strong>{currentProject.name}</strong>
           </Descriptions.Item>
-          <Descriptions.Item label="项目经理">
-            {currentProject.projectManager?.name || '未指定'}
-          </Descriptions.Item>
+          <Descriptions.Item label="项目预计金额（万元）">
+              {formatAmountToWan(currentProject.budget)}
+            </Descriptions.Item>
+            <Descriptions.Item label="项目经理">
+              {currentProject.projectManager?.name || '-'}
+            </Descriptions.Item>
           <Descriptions.Item label="市场人员">
             {currentProject.marketStaff?.name || '未指定'}
           </Descriptions.Item>

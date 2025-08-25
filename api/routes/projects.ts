@@ -35,6 +35,20 @@ const createProjectSchema = z.object({
   
   // 保留的字段
   supportTime: z.string().nullable().optional(),
+  
+  // 团队分工字段
+  firstStageTeam: z.array(z.object({
+    userId: z.string().optional(),
+    responsibilities: z.string().optional()
+  })).optional(),
+  secondStageTeam: z.array(z.object({
+    userId: z.string().optional(),
+    responsibilities: z.string().optional()
+  })).optional(),
+  thirdStageTeam: z.array(z.object({
+    userId: z.string().optional(),
+    responsibilities: z.string().optional()
+  })).optional(),
 });
 
 const updateProjectSchema = z.object({
@@ -66,6 +80,20 @@ const updateProjectSchema = z.object({
   
   // 保留的字段
   supportTime: z.string().nullable().optional(),
+  
+  // 团队分工字段
+  firstStageTeam: z.array(z.object({
+    userId: z.string().optional(),
+    responsibilities: z.string().optional()
+  })).optional(),
+  secondStageTeam: z.array(z.object({
+    userId: z.string().optional(),
+    responsibilities: z.string().optional()
+  })).optional(),
+  thirdStageTeam: z.array(z.object({
+    userId: z.string().optional(),
+    responsibilities: z.string().optional()
+  })).optional(),
 });
 
 // 获取所有项目
@@ -267,8 +295,18 @@ router.post('/', authenticateToken, async (req: AuthRequest, res) => {
 router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
   try {
     const { id } = req.params;
+    
+    // 记录原始请求数据用于调试
+    console.log('Update project request:', {
+      projectId: id,
+      requestBody: req.body
+    });
+    
     const validatedData = updateProjectSchema.parse(req.body);
     const { startDate, endDate, name, ...projectData } = validatedData; // 排除name字段，防止项目名称被修改
+    
+    console.log('Validated data:', validatedData);
+    console.log('Project data after excluding name:', projectData);
 
     // 先检查项目是否存在
     const existingProject = await prisma.project.findUnique({

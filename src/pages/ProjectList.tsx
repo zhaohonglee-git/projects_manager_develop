@@ -133,16 +133,13 @@ const ProjectList: React.FC = () => {
       if (editingProject) {
         console.log('ProjectList编辑提交数据:', values);
         await updateProject(editingProject.id, values);
-        console.log('ProjectList项目更新成功，开始刷新数据');
+        console.log('ProjectList项目更新成功，store状态已自动更新');
         
-        // 先关闭模态框和清空编辑状态
+        // 关闭模态框和清空编辑状态
         setEditModalVisible(false);
         setEditingProject(null);
         
-        // 然后重新获取项目列表数据
-        await fetchProjects();
-        console.log('ProjectList数据已刷新');
-        
+        // 不需要调用 fetchProjects()，因为 updateProject 已经更新了 store 状态
         message.success('项目更新成功');
       }
     } catch (error: any) {
@@ -215,6 +212,14 @@ const ProjectList: React.FC = () => {
           {text}
         </Button>
       ),
+    },
+    {
+      title: '项目预计金额（万元）',
+      dataIndex: 'budget',
+      key: 'budget',
+      sorter: true,
+      width: 150,
+      render: (amount: number) => formatAmountToWan(amount),
     },
     {
       title: '项目经理',

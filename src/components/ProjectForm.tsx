@@ -125,7 +125,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
             <Col span={12}>
               <Form.Item
                 name="budget"
-                label="金额（万元）"
+                label="项目预计金额（万元）"
               >
                 <InputNumber
                   className="w-full"

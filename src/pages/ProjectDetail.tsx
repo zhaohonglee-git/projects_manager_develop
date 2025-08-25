@@ -93,9 +93,8 @@ const ProjectDetail: React.FC = () => {
       await updateProject(currentProject.id, values);
       message.success('项目更新成功！');
       setEditModalVisible(false);
-      // 重新获取项目数据以刷新页面显示
-      await fetchProject(currentProject.id);
-      console.log('ProjectDetail数据已刷新');
+      // 不需要调用 fetchProject()，因为 updateProject 已经更新了 store 中的 currentProject
+      console.log('ProjectDetail项目更新成功，store状态已自动更新');
     } catch (error: any) {
       console.error('ProjectDetail更新失败:', error);
       message.error(error.message);
@@ -286,7 +285,7 @@ const ProjectDetail: React.FC = () => {
                     <Descriptions.Item label="项目名称" span={2}>
                       <strong>{currentProject.name}</strong>
                     </Descriptions.Item>
-                    <Descriptions.Item label="金额">
+                    <Descriptions.Item label="项目预计金额">
                       {formatAmountToWan(currentProject.contractAmount)}
                     </Descriptions.Item>
                     <Descriptions.Item label="项目简介" span={2}>
