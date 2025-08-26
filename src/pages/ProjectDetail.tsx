@@ -38,10 +38,42 @@ import dayjs from 'dayjs';
 import { useProjectStore } from '../store/projectStore';
 import { useAuthStore } from '../store/authStore';
 import { userService } from '../services/userService';
-import { Project, ProjectStatus, Priority, User } from '../types';
+import { Project, ProjectStatus, Priority, User, ProjectCategory } from '../types';
 import ProjectForm from '../components/ProjectForm';
 import { formatAmountToWan, formatGrossProfitRate } from '../utils/formatAmount';
 import { getStatusText, getStatusColor } from '../utils/statusUtils';
+
+// 获取分类颜色
+const getCategoryColor = (category: ProjectCategory) => {
+  switch (category) {
+    case ProjectCategory.INACTIVE:
+      return 'default';
+    case ProjectCategory.ACTIVE:
+      return 'blue';
+    case ProjectCategory.KEY:
+      return 'red';
+    case ProjectCategory.CLOSED:
+      return 'green';
+    default:
+      return 'default';
+  }
+};
+
+// 获取分类文本
+const getCategoryText = (category: ProjectCategory) => {
+  switch (category) {
+    case ProjectCategory.INACTIVE:
+      return '不活跃';
+    case ProjectCategory.ACTIVE:
+      return '活跃';
+    case ProjectCategory.KEY:
+      return '重点';
+    case ProjectCategory.CLOSED:
+      return '已成交';
+    default:
+      return '未知';
+  }
+};
 import { getProjectAccess } from '../utils/permissions';
 
 const { Option } = Select;
@@ -284,6 +316,11 @@ const ProjectDetail: React.FC = () => {
                     </Descriptions.Item>
                     <Descriptions.Item label="项目预计金额">
                       {formatAmountToWan(currentProject.contractAmount)}
+                    </Descriptions.Item>
+                    <Descriptions.Item label="项目分类">
+                      <Tag color={getCategoryColor(currentProject.category)}>
+                        {getCategoryText(currentProject.category)}
+                      </Tag>
                     </Descriptions.Item>
                     <Descriptions.Item label="项目简介" span={2}>
                       {currentProject.projectIntro || '暂无项目简介'}

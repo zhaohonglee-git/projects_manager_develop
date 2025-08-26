@@ -207,6 +207,7 @@ export interface ProjectQueryParams {
   status?: ProjectStatus;
   priority?: Priority;
   projectManagerId?: string;
+  category?: ProjectCategory | ProjectCategory[];
   sortBy?: 'name' | 'createdAt' | 'updatedAt' | 'priority' | 'status';
   sortOrder?: 'asc' | 'desc';
 }

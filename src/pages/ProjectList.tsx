@@ -96,6 +96,9 @@ const ProjectList: React.FC = () => {
   const [showOnlyWeeklyProgress, setShowOnlyWeeklyProgress] = useState(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [selectedProjects, setSelectedProjects] = useState<Project[]>([]);
+  const [searchValue, setSearchValue] = useState<string>('');
+  const [selectedCategories, setSelectedCategories] = useState<ProjectCategory[]>([ProjectCategory.ACTIVE, ProjectCategory.KEY]);
+  const [categoryFilterExpanded, setCategoryFilterExpanded] = useState(false);
 
   useEffect(() => {
     loadUsers();
@@ -120,12 +123,33 @@ const ProjectList: React.FC = () => {
   };
 
   const handleSearch = (value: string) => {
-    setFilters({ search: value, page: 1 });
-    fetchProjects({ search: value, page: 1 });
+    setSearchValue(value);
+    const newFilters = { ...filters, search: value, page: 1 };
+    setFilters(newFilters);
+    fetchProjects(newFilters);
+  };
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchValue(value);
+    // 实时搜索：当输入为空时立即搜索，否则等待用户按回车或点击搜索按钮
+    if (value === '') {
+      const newFilters = { ...filters, search: '', page: 1 };
+      setFilters(newFilters);
+      fetchProjects(newFilters);
+    }
   };
 
   const handleFilterChange = (key: string, value: any) => {
-    const newFilters = { [key]: value, page: 1 };
+    const newFilters = { ...filters, [key]: value, page: 1 };
+    setFilters(newFilters);
+    fetchProjects(newFilters);
+  };
+
+  const handleCategoryChange = (checkedValues: ProjectCategory[]) => {
+    setSelectedCategories(checkedValues);
+    const categoryValue = checkedValues.length > 0 ? checkedValues : undefined;
+    const newFilters = { ...filters, category: categoryValue, page: 1 };
     setFilters(newFilters);
     fetchProjects(newFilters);
   };
@@ -434,6 +458,8 @@ const ProjectList: React.FC = () => {
               <Input.Search
                 placeholder="搜索项目名称或描述"
                 allowClear
+                value={searchValue}
+                onChange={handleSearchChange}
                 onSearch={handleSearch}
                 prefix={<SearchOutlined />}
               />
@@ -468,18 +494,32 @@ const ProjectList: React.FC = () => {
                 <Option value={Priority.URGENT}>紧急</Option>
               </Select>
             </Col>
-            <Col span={3}>
-              <Select
-                placeholder="分类筛选"
-                allowClear
-                onChange={(value) => handleFilterChange('category', value)}
-                className="w-full"
-              >
-                <Option value={ProjectCategory.INACTIVE}>不活跃</Option>
-                <Option value={ProjectCategory.ACTIVE}>活跃</Option>
-                <Option value={ProjectCategory.KEY}>重点</Option>
-                <Option value={ProjectCategory.CLOSED}>已成交</Option>
-              </Select>
+            <Col span={4}>
+              <div className="border border-gray-300 rounded px-3 py-2">
+                <div 
+                  className="text-gray-500 text-sm mb-2 cursor-pointer flex items-center justify-between hover:text-gray-700"
+                  onClick={() => setCategoryFilterExpanded(!categoryFilterExpanded)}
+                >
+                  <span>分类筛选 ({selectedCategories.length})</span>
+                  <span className={`transform transition-transform ${categoryFilterExpanded ? 'rotate-180' : ''}`}>
+                    ▼
+                  </span>
+                </div>
+                {categoryFilterExpanded && (
+                  <Checkbox.Group
+                    value={selectedCategories}
+                    onChange={handleCategoryChange}
+                    className="w-full"
+                  >
+                    <div className="space-y-1">
+                      <div><Checkbox value={ProjectCategory.INACTIVE}>不活跃</Checkbox></div>
+                      <div><Checkbox value={ProjectCategory.ACTIVE}>活跃</Checkbox></div>
+                      <div><Checkbox value={ProjectCategory.KEY}>重点</Checkbox></div>
+                      <div><Checkbox value={ProjectCategory.CLOSED}>已成交</Checkbox></div>
+                    </div>
+                  </Checkbox.Group>
+                )}
+              </div>
             </Col>
             <Col span={3}>
               <Select

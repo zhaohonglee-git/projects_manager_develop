@@ -133,7 +133,7 @@ const updateProjectSchema = z.object({
 // 获取所有项目
 router.get('/', authenticateToken, async (req: AuthRequest, res) => {
   try {
-    const { page = '1', limit = '10', status, priority, search, projectManagerId } = req.query;
+    const { page = '1', limit = '10', status, priority, search, projectManagerId, category } = req.query;
     const pageNum = parseInt(page as string);
     const limitNum = parseInt(limit as string);
     const skip = (pageNum - 1) * limitNum;
@@ -152,6 +152,15 @@ router.get('/', authenticateToken, async (req: AuthRequest, res) => {
 
     if (projectManagerId) {
       where.projectManagerId = projectManagerId;
+    }
+
+    if (category) {
+      // 支持多个分类筛选
+      if (Array.isArray(category)) {
+        where.category = { in: category };
+      } else {
+        where.category = category;
+      }
     }
 
     if (search) {
@@ -285,7 +294,7 @@ router.post('/', authenticateToken, async (req: AuthRequest, res) => {
       }
     }
 
-    const { projectManagerId, marketStaff, ...restProjectData } = projectData;
+    const { projectManagerId, marketStaff, firstStageTeam, secondStageTeam, thirdStageTeam, ...restProjectData } = projectData;
     
     const project = await prisma.project.create({
       data: {
@@ -295,7 +304,7 @@ router.post('/', authenticateToken, async (req: AuthRequest, res) => {
         endDate: endDate ? new Date(endDate) : null,
         owner: { connect: { id: req.user!.id } },
         ...(projectManagerId && { projectManager: { connect: { id: projectManagerId } } }),
-        ...(marketStaff && { marketStaff }),
+        marketStaff: marketStaff || null,
       },
       include: {
         owner: {
@@ -403,9 +412,7 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
         ...(projectManagerId !== undefined && {
           projectManager: projectManagerId ? { connect: { id: projectManagerId } } : { disconnect: true }
         }),
-        ...(marketStaff !== undefined && {
-          marketStaff: marketStaff
-        }),
+        marketStaff: marketStaff || null,
         ...(category !== undefined && { category }),
         // 处理团队分工字段
         ...(firstStageTeam !== undefined && { firstStageTeam }),
