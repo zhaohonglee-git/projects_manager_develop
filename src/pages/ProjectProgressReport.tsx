@@ -201,7 +201,7 @@ const ProjectProgressReport: React.FC = () => {
             </Tag>
           </Descriptions.Item>
           <Descriptions.Item label="项目简介" span={2}>
-            {currentProject.description || '暂无项目简介'}
+            {currentProject.projectIntro || '暂无项目简介'}
           </Descriptions.Item>
         </Descriptions>
       </Card>

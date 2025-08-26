@@ -276,7 +276,7 @@ const ProjectDetail: React.FC = () => {
                       {formatAmountToWan(currentProject.contractAmount)}
                     </Descriptions.Item>
                     <Descriptions.Item label="项目简介" span={2}>
-                      {currentProject.description || '暂无项目简介'}
+                      {currentProject.projectIntro || '暂无项目简介'}
                     </Descriptions.Item>
                     <Descriptions.Item label="项目经理">
                       {currentProject.projectManager?.name || '未指定'}
@@ -500,7 +500,6 @@ const ProjectDetail: React.FC = () => {
               initialValues={{
                 id: currentProject.id, // 添加项目ID，用于名称重复验证时排除当前项目
                 name: currentProject.name,
-                description: currentProject.description,
                 projectIntro: currentProject.projectIntro,
                 supportTime: currentProject.supportTime,
                 budget: currentProject.budget,
