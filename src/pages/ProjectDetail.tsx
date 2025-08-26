@@ -282,7 +282,7 @@ const ProjectDetail: React.FC = () => {
                       {currentProject.projectManager?.name || '未指定'}
                     </Descriptions.Item>
                     <Descriptions.Item label="市场人员">
-                      {currentProject.marketStaff?.name || '未指定'}
+                      {currentProject.marketStaff || '未指定'}
                     </Descriptions.Item>
                   </Descriptions>
                 </div>
