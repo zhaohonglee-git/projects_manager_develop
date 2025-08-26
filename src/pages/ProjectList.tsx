@@ -330,7 +330,7 @@ const ProjectList: React.FC = () => {
     {
       title: '操作',
       key: 'actions',
-      width: 120,
+      width: 160,
       fixed: 'right' as const,
       render: (_, record: Project) => (
         <Space>
@@ -358,7 +358,8 @@ const ProjectList: React.FC = () => {
           </Tooltip>
           <Tooltip title="项目推动汇报" key="progress-report">
             <Button
-              type="text"
+              type="primary"
+              size="small"
               icon={<BarChartOutlined />}
               onClick={() => navigate(`/projects/${record.id}/progress-report`)}
             />

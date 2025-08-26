@@ -10,7 +10,6 @@ import {
   message,
   Row,
   Col,
-  Statistic,
   Tag,
 } from 'antd';
 import {
@@ -18,7 +17,6 @@ import {
   EditOutlined,
   LockOutlined,
   SaveOutlined,
-  ProjectOutlined,
 } from '@ant-design/icons';
 import { useAuthStore } from '../store/authStore';
 import { api } from '../lib/api';
@@ -30,8 +28,7 @@ const Profile: React.FC = () => {
   const [passwordMode, setPasswordMode] = useState(false);
   const [loading, setLoading] = useState(false);
   const [passwordLoading, setPasswordLoading] = useState(false);
-  const [stats, setStats] = useState<any>(null);
-  const [statsLoading, setStatsLoading] = useState(false);
+
   
   const [profileForm] = Form.useForm();
   const [passwordForm] = Form.useForm();
@@ -42,21 +39,10 @@ const Profile: React.FC = () => {
         name: user.name,
         email: user.email,
       });
-      fetchUserStats();
     }
   }, [user]);
 
-  const fetchUserStats = async () => {
-    try {
-      setStatsLoading(true);
-      const response = await api.get('/users/stats/overview');
-      setStats(response.data.data);
-    } catch (error: any) {
-      console.error('获取用户统计失败:', error);
-    } finally {
-      setStatsLoading(false);
-    }
-  };
+
 
   const handleProfileUpdate = async (values: any) => {
     try {
@@ -116,8 +102,8 @@ const Profile: React.FC = () => {
   return (
     <div className="p-6">
       <Row gutter={24}>
-        {/* 左侧个人信息 */}
-        <Col span={16}>
+        {/* 个人信息 */}
+        <Col span={24}>
           <Card title="个人信息" className="mb-6">
             <div className="mb-6">
               <Row align="middle" gutter={16}>
@@ -303,118 +289,7 @@ const Profile: React.FC = () => {
           )}
         </Col>
 
-        {/* 右侧统计信息 */}
-        <Col span={8}>
-          <Card title="项目统计" loading={statsLoading}>
-            {stats && (
-              <div>
-                <Row gutter={16}>
-                  <Col span={24} className="mb-4">
-                    <Statistic
-                      title="项目总数"
-                      value={stats.totalProjects}
-                      prefix={<ProjectOutlined />}
-                    />
-                  </Col>
-                </Row>
 
-                <Divider orientation="left">按状态分类</Divider>
-                <Row gutter={[16, 16]}>
-                  <Col span={12}>
-                    <Statistic
-                      title="LV2"
-                      value={stats.projectsByStatus?.LV2 || 0}
-                      valueStyle={{ color: '#1890ff' }}
-                    />
-                  </Col>
-                  <Col span={12}>
-                    <Statistic
-                      title="LV3"
-                      value={stats.projectsByStatus?.LV3 || 0}
-                      valueStyle={{ color: '#fa8c16' }}
-                    />
-                  </Col>
-                  <Col span={12}>
-                    <Statistic
-                      title="LV4"
-                      value={stats.projectsByStatus?.LV4 || 0}
-                      valueStyle={{ color: '#52c41a' }}
-                    />
-                  </Col>
-                  <Col span={12}>
-                    <Statistic
-                      title="LV5"
-                      value={stats.projectsByStatus?.LV5 || 0}
-                      valueStyle={{ color: '#f5222d' }}
-                    />
-                  </Col>
-                </Row>
-                <Row gutter={[16, 16]} className="mt-4">
-                  <Col span={12}>
-                    <Statistic
-                      title="LV6"
-                      value={stats.projectsByStatus?.LV6 || 0}
-                      valueStyle={{ color: '#722ed1' }}
-                    />
-                  </Col>
-                  <Col span={12}>
-                    <Statistic
-                      title="LV7"
-                      value={stats.projectsByStatus?.LV7 || 0}
-                      valueStyle={{ color: '#13c2c2' }}
-                    />
-                  </Col>
-                  <Col span={12}>
-                    <Statistic
-                      title="LV8"
-                      value={stats.projectsByStatus?.LV8 || 0}
-                      valueStyle={{ color: '#eb2f96' }}
-                    />
-                  </Col>
-                  <Col span={12}>
-                    <Statistic
-                      title="LV9"
-                      value={stats.projectsByStatus?.LV9 || 0}
-                      valueStyle={{ color: '#52c41a' }}
-                    />
-                  </Col>
-                </Row>
-
-                <Divider orientation="left">按优先级分类</Divider>
-                <Row gutter={[16, 16]}>
-                  <Col span={12}>
-                    <Statistic
-                      title="低优先级"
-                      value={stats.projectsByPriority?.LOW || 0}
-                      valueStyle={{ color: '#52c41a' }}
-                    />
-                  </Col>
-                  <Col span={12}>
-                    <Statistic
-                      title="中优先级"
-                      value={stats.projectsByPriority?.MEDIUM || 0}
-                      valueStyle={{ color: '#1890ff' }}
-                    />
-                  </Col>
-                  <Col span={12}>
-                    <Statistic
-                      title="高优先级"
-                      value={stats.projectsByPriority?.HIGH || 0}
-                      valueStyle={{ color: '#fa8c16' }}
-                    />
-                  </Col>
-                  <Col span={12}>
-                    <Statistic
-                      title="紧急"
-                      value={stats.projectsByPriority?.URGENT || 0}
-                      valueStyle={{ color: '#f5222d' }}
-                    />
-                  </Col>
-                </Row>
-              </div>
-            )}
-          </Card>
-        </Col>
       </Row>
     </div>
   );
