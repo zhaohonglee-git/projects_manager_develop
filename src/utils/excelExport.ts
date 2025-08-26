@@ -6,7 +6,7 @@ import { getStatusText } from './statusUtils';
 interface ExcelRow {
   序号: number;
   项目名称: string;
-  项目介绍: string;
+  里程碑事件: string;
   项目预计金额: string;
   项目经理: string;
   市场人员: string;
@@ -108,7 +108,7 @@ const convertProjectToExcelRow = (project: Project, index: number, users: User[]
   return {
     序号: index + 1,
     项目名称: project.name || '',
-    项目介绍: project.description || '',
+    里程碑事件: project.milestones || '',
     项目预计金额: formatAmountAsNumber(project.budget),
     项目经理: project.projectManager || '',
     市场人员: project.marketStaff || '',
@@ -148,7 +148,7 @@ export const exportProjectsToExcel = (projects: Project[], users: User[] = [], f
     const columnWidths = [
       { wch: 6 },   // 序号
       { wch: 20 },  // 项目名称
-      { wch: 30 },  // 项目介绍
+      { wch: 30 },  // 里程碑事件
       { wch: 15 },  // 项目预计金额
       { wch: 12 },  // 项目经理
       { wch: 12 },  // 市场人员
