@@ -12,6 +12,7 @@ interface ExcelRow {
   市场人员: string;
   状态: string;
   优先级: string;
+  项目简介: string;
   项目支撑时间: string;
   项目归属: string;
   合同金额: string;
@@ -19,7 +20,6 @@ interface ExcelRow {
   运输成本: string;
   毛利润: string;
   毛利率: string;
-  项目支持情况: string;
   本周工作: string;
   下周工作计划: string;
   售前方案支持阶段: string;
@@ -114,6 +114,7 @@ const convertProjectToExcelRow = (project: Project, index: number, users: User[]
     市场人员: project.marketStaff || '',
     状态: getStatusText(project.status),
     优先级: getPriorityText(project.priority),
+    项目简介: project.projectIntro || '',
     项目支撑时间: project.supportTime || '',
     项目归属: getProjectOwnershipText(project.projectOwnership),
     合同金额: formatAmountAsNumber(project.contractAmount),
@@ -121,7 +122,6 @@ const convertProjectToExcelRow = (project: Project, index: number, users: User[]
     运输成本: formatAmount(project.deliveryCost),
     毛利润: formatAmount(project.grossProfit),
     毛利率: formatPercentage(project.grossProfitRate),
-    项目支持情况: project.projectIntro || '',
     本周工作: project.weeklyWork || '',
     下周工作计划: project.nextWeekPlan || '',
     售前方案支持阶段: formatTeam(project.firstStageTeam, users),
@@ -154,6 +154,7 @@ export const exportProjectsToExcel = (projects: Project[], users: User[] = [], f
       { wch: 12 },  // 市场人员
       { wch: 10 },  // 状态
       { wch: 8 },   // 优先级
+      { wch: 20 },  // 项目简介
       { wch: 15 },  // 项目支撑时间
       { wch: 12 },  // 项目归属
       { wch: 15 },  // 合同金额
@@ -161,7 +162,6 @@ export const exportProjectsToExcel = (projects: Project[], users: User[] = [], f
       { wch: 15 },  // 运输成本
       { wch: 15 },  // 毛利润
       { wch: 10 },  // 毛利率
-      { wch: 20 },  // 项目支持情况
       { wch: 25 },  // 本周工作
       { wch: 25 },  // 下周工作计划
       { wch: 20 },  // 第一阶段团队
