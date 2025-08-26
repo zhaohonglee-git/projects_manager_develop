@@ -561,7 +561,7 @@ const ProjectList: React.FC = () => {
               // 数据库存储的是万元，直接使用
               budget: editingProject.budget,
               projectManagerId: editingProject.projectManagerId,
-              marketStaffId: editingProject.marketStaffId,
+              marketStaff: editingProject.marketStaff,
               status: editingProject.status,
               priority: editingProject.priority,
               projectOwnership: editingProject.projectOwnership,

@@ -18,7 +18,7 @@ const createProjectSchema = z.object({
   budget: z.number().nullable().optional(), // 金额（万元）
   projectIntro: z.string().nullable().optional(), // 项目简介
   projectManagerId: z.string().nullable().optional(), // 项目经理
-  marketStaffId: z.string().nullable().optional(), // 市场人员
+  marketStaff: z.string().nullable().optional(), // 市场人员
   
   // 项目推动汇报
   projectOwnership: z.enum(['EQUIPMENT_SALES', 'OPERATION', 'INDUSTRY_SERVICE']).nullable().optional(), // 项目归属
@@ -65,7 +65,7 @@ const updateProjectSchema = z.object({
   budget: z.number().nullable().optional(), // 金额（万元）
   projectIntro: z.string().nullable().optional(), // 项目简介
   projectManagerId: z.string().nullable().optional(), // 项目经理
-  marketStaffId: z.string().nullable().optional(), // 市场人员
+  marketStaff: z.string().nullable().optional(), // 市场人员
   
   // 项目推动汇报
   projectOwnership: z.enum(['EQUIPMENT_SALES', 'OPERATION', 'INDUSTRY_SERVICE']).nullable().optional(), // 项目归属
@@ -150,13 +150,6 @@ router.get('/', authenticateToken, async (req: AuthRequest, res) => {
             }
           },
           projectManager: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-            }
-          },
-          marketStaff: {
             select: {
               id: true,
               name: true,
@@ -267,7 +260,7 @@ router.post('/', authenticateToken, async (req: AuthRequest, res) => {
       }
     }
 
-    const { projectManagerId, marketStaffId, ...restProjectData } = projectData;
+    const { projectManagerId, marketStaff, ...restProjectData } = projectData;
     
     const project = await prisma.project.create({
       data: {
@@ -277,7 +270,7 @@ router.post('/', authenticateToken, async (req: AuthRequest, res) => {
         endDate: endDate ? new Date(endDate) : null,
         owner: { connect: { id: req.user!.id } },
         ...(projectManagerId && { projectManager: { connect: { id: projectManagerId } } }),
-        ...(marketStaffId && { marketStaff: { connect: { id: marketStaffId } } }),
+        ...(marketStaff && { marketStaff }),
       },
       include: {
         owner: {
@@ -369,7 +362,7 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
       }
     }
 
-    const { projectManagerId, marketStaffId, firstStageTeam, secondStageTeam, thirdStageTeam, ...restProjectData } = projectData;
+    const { projectManagerId, marketStaff, firstStageTeam, secondStageTeam, thirdStageTeam, ...restProjectData } = projectData;
     
     console.log('团队分工数据:', {
       firstStageTeam,
@@ -387,8 +380,8 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
         ...(projectManagerId !== undefined && {
           projectManager: projectManagerId ? { connect: { id: projectManagerId } } : { disconnect: true }
         }),
-        ...(marketStaffId !== undefined && {
-          marketStaff: marketStaffId ? { connect: { id: marketStaffId } } : { disconnect: true }
+        ...(marketStaff !== undefined && {
+          marketStaff: marketStaff
         }),
         // 处理团队分工字段
         ...(firstStageTeam !== undefined && { firstStageTeam }),

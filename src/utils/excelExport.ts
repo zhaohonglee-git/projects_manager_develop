@@ -111,7 +111,7 @@ const convertProjectToExcelRow = (project: Project, index: number, users: User[]
     项目预计金额: formatAmountAsNumber(project.budget),
     状态: getStatusText(project.status),
     优先级: getPriorityText(project.priority),
-    项目经理: project.projectManager || '',
+    项目经理: project.projectManager?.name || '',
     市场人员: project.marketStaff || '',
     项目简介: project.projectIntro || '',
     项目支撑时间: project.supportTime || '',

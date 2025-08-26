@@ -41,8 +41,7 @@ export interface Project {
   // 人员信息
   projectManagerId?: string;      // 项目经理ID
   projectManager?: User;          // 项目经理
-  marketStaffId?: string;         // 市场人员ID
-  marketStaff?: User;            // 市场人员
+  marketStaff?: string;           // 市场人员姓名（直接输入）
   
   // 财务信息（数据库存储：元，前端显示：万元）
   contractAmount?: number;        // 合同金额
@@ -129,7 +128,7 @@ export interface CreateProjectRequest {
   
   // 人员信息
   projectManagerId?: string;
-  marketStaffId?: string;
+  marketStaff?: string;
   
   // 财务信息（数据库存储：元，前端显示：万元）
   contractAmount?: number;

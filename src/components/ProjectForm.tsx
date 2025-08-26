@@ -205,21 +205,12 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
             </Col>
             <Col span={12}>
               <Form.Item
-                name="marketStaffId"
+                name="marketStaff"
                 label="市场人员"
               >
-                <Select
-                  placeholder="请选择市场人员"
-                  showSearch
-                  optionFilterProp="children"
-                  allowClear
-                >
-                  {users.map(user => (
-                    <Option key={user.id} value={user.id}>
-                      {user.name} ({user.email})
-                    </Option>
-                  ))}
-                </Select>
+                <Input
+                  placeholder="请输入市场人员姓名"
+                />
               </Form.Item>
             </Col>
           </Row>

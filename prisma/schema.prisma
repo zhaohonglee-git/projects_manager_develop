@@ -27,7 +27,6 @@ model User {
   // Relations
   ownedProjects     Project[] @relation("ProjectOwner")
   managedProjects   Project[] @relation("ProjectManager")
-  marketProjects    Project[] @relation("MarketStaff")
 
   @@map("users")
 }
@@ -52,8 +51,7 @@ model Project {
   // 人员信息
   projectManagerId String? // 项目经理ID
   projectManager   User?   @relation("ProjectManager", fields: [projectManagerId], references: [id])
-  marketStaffId    String? // 市场人员ID
-  marketStaff      User?   @relation("MarketStaff", fields: [marketStaffId], references: [id])
+  marketStaff      String? // 市场人员姓名
   
   // 财务信息
   contractAmount   Float?  // 合同金额
