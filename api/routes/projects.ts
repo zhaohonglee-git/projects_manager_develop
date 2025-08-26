@@ -209,13 +209,7 @@ router.get('/:id', authenticateToken, async (req: AuthRequest, res) => {
             email: true,
           }
         },
-        marketStaff: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          }
-        }
+
       }
     });
 
@@ -281,13 +275,6 @@ router.post('/', authenticateToken, async (req: AuthRequest, res) => {
           }
         },
         projectManager: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          }
-        },
-        marketStaff: {
           select: {
             id: true,
             name: true,
@@ -397,13 +384,6 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
           }
         },
         projectManager: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          }
-        },
-        marketStaff: {
           select: {
             id: true,
             name: true,
