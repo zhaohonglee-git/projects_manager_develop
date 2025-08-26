@@ -24,6 +24,7 @@ import {
   DeleteOutlined,
   EyeOutlined,
   BarChartOutlined,
+  DownloadOutlined,
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -33,6 +34,7 @@ import ProjectForm from '../components/ProjectForm';
 import { userService } from '../services/userService';
 import { formatAmountToWan } from '../utils/formatAmount';
 import { getStatusText, getStatusColor } from '../utils/statusUtils';
+import { exportSelectedProjects, exportAllProjects } from '../utils/excelExport';
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -360,12 +362,26 @@ const ProjectList: React.FC = () => {
               <h1 className="text-2xl font-bold text-gray-800 m-0">项目管理</h1>
             </Col>
             <Col>
-              <Button
-                type="primary"
-                icon={<PlusOutlined />}
-                onClick={() => setCreateModalVisible(true)}
-              >新建项目</Button>
-
+              <Space>
+                <Button
+                  type="primary"
+                  icon={<PlusOutlined />}
+                  onClick={() => setCreateModalVisible(true)}
+                >新建项目</Button>
+                <Button
+                  icon={<DownloadOutlined />}
+                  onClick={() => {
+                    const result = exportAllProjects(projects, users);
+                    if (result.success) {
+                      message.success(result.message);
+                    } else {
+                      message.error(result.message);
+                    }
+                  }}
+                >
+                  导出全部项目
+                </Button>
+              </Space>
             </Col>
           </Row>
 
@@ -457,6 +473,21 @@ const ProjectList: React.FC = () => {
                       }}
                     >
                       取消选择
+                    </Button>
+                    <Button 
+                      type="primary"
+                      size="small"
+                      icon={<DownloadOutlined />}
+                      onClick={() => {
+                        const result = exportSelectedProjects(selectedProjects, users);
+                        if (result.success) {
+                          message.success(result.message);
+                        } else {
+                          message.error(result.message);
+                        }
+                      }}
+                    >
+                      导出选中项目
                     </Button>
                   </Space>
                 </div>
