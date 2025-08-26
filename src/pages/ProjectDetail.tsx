@@ -504,7 +504,7 @@ const ProjectDetail: React.FC = () => {
                 supportTime: currentProject.supportTime,
                 budget: currentProject.budget,
                 projectManagerId: currentProject.projectManagerId,
-                marketStaffId: currentProject.marketStaffId,
+                marketStaff: currentProject.marketStaff,
                 status: currentProject.status,
                 priority: currentProject.priority,
                 projectOwnership: currentProject.projectOwnership,
