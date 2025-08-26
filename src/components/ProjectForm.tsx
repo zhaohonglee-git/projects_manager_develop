@@ -57,6 +57,8 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
         materialCost: initialValues.materialCost,
         deliveryCost: initialValues.deliveryCost,
         grossProfit: initialValues.grossProfit,
+        // 转换毛利率：从小数形式转换为百分比数值显示
+        grossProfitRate: initialValues.grossProfitRate ? initialValues.grossProfitRate * 100 : undefined,
         // 确保团队分工字段被正确设置
         firstStageTeam: initialValues.firstStageTeam || [],
         secondStageTeam: initialValues.secondStageTeam || [],
@@ -93,6 +95,8 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
         deliveryCost: values.deliveryCost ? Number(values.deliveryCost) : undefined,
         grossProfit: values.grossProfit ? Number(values.grossProfit) : undefined,
         grossProfitMargin: values.grossProfitMargin ? Number(values.grossProfitMargin) : undefined,
+        // 转换毛利率：从百分比数值转换为小数形式
+        grossProfitRate: values.grossProfitRate ? Number(values.grossProfitRate) / 100 : undefined,
       };
       
       if (typeof onSubmit !== 'function') {
