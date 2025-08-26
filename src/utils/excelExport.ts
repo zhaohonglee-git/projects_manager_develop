@@ -7,10 +7,10 @@ interface ExcelRow {
   序号: number;
   项目名称: string;
   项目预计金额: string;
-  项目经理: string;
-  市场人员: string;
   状态: string;
   优先级: string;
+  项目经理: string;
+  市场人员: string;
   项目简介: string;
   项目支撑时间: string;
   项目归属: string;
@@ -109,10 +109,10 @@ const convertProjectToExcelRow = (project: Project, index: number, users: User[]
     序号: index + 1,
     项目名称: project.name || '',
     项目预计金额: formatAmountAsNumber(project.budget),
-    项目经理: project.projectManager || '',
-    市场人员: project.marketStaff || '',
     状态: getStatusText(project.status),
     优先级: getPriorityText(project.priority),
+    项目经理: project.projectManager || '',
+    市场人员: project.marketStaff || '',
     项目简介: project.projectIntro || '',
     项目支撑时间: project.supportTime || '',
     项目归属: getProjectOwnershipText(project.projectOwnership),
@@ -149,10 +149,10 @@ export const exportProjectsToExcel = (projects: Project[], users: User[] = [], f
       { wch: 6 },   // 序号
       { wch: 20 },  // 项目名称
       { wch: 15 },  // 项目预计金额
-      { wch: 12 },  // 项目经理
-      { wch: 12 },  // 市场人员
       { wch: 10 },  // 状态
       { wch: 8 },   // 优先级
+      { wch: 12 },  // 项目经理
+      { wch: 12 },  // 市场人员
       { wch: 20 },  // 项目简介
       { wch: 15 },  // 项目支撑时间
       { wch: 12 },  // 项目归属
