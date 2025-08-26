@@ -6,7 +6,6 @@ import { getStatusText } from './statusUtils';
 interface ExcelRow {
   序号: number;
   项目名称: string;
-  里程碑事件: string;
   项目预计金额: string;
   项目经理: string;
   市场人员: string;
@@ -20,6 +19,7 @@ interface ExcelRow {
   运输成本: string;
   毛利润: string;
   毛利率: string;
+  里程碑事件: string;
   本周工作: string;
   下周工作计划: string;
   售前方案支持阶段: string;
@@ -108,7 +108,6 @@ const convertProjectToExcelRow = (project: Project, index: number, users: User[]
   return {
     序号: index + 1,
     项目名称: project.name || '',
-    里程碑事件: project.milestones || '',
     项目预计金额: formatAmountAsNumber(project.budget),
     项目经理: project.projectManager || '',
     市场人员: project.marketStaff || '',
@@ -122,6 +121,7 @@ const convertProjectToExcelRow = (project: Project, index: number, users: User[]
     运输成本: formatAmount(project.deliveryCost),
     毛利润: formatAmount(project.grossProfit),
     毛利率: formatPercentage(project.grossProfitRate),
+    里程碑事件: project.milestones || '',
     本周工作: project.weeklyWork || '',
     下周工作计划: project.nextWeekPlan || '',
     售前方案支持阶段: formatTeam(project.firstStageTeam, users),
@@ -148,7 +148,6 @@ export const exportProjectsToExcel = (projects: Project[], users: User[] = [], f
     const columnWidths = [
       { wch: 6 },   // 序号
       { wch: 20 },  // 项目名称
-      { wch: 30 },  // 里程碑事件
       { wch: 15 },  // 项目预计金额
       { wch: 12 },  // 项目经理
       { wch: 12 },  // 市场人员
@@ -162,6 +161,7 @@ export const exportProjectsToExcel = (projects: Project[], users: User[] = [], f
       { wch: 15 },  // 运输成本
       { wch: 15 },  // 毛利润
       { wch: 10 },  // 毛利率
+      { wch: 30 },  // 里程碑事件
       { wch: 25 },  // 本周工作
       { wch: 25 },  // 下周工作计划
       { wch: 20 },  // 第一阶段团队
