@@ -15,9 +15,10 @@ import {
   message,
 } from 'antd';
 import { PlusOutlined, MinusCircleOutlined } from '@ant-design/icons';
-import { ProjectStatus, Priority, ProjectOwnership, CreateProjectRequest, TeamMember, User } from '../types';
+import { ProjectStatus, Priority, ProjectOwnership, ProjectCategory, CreateProjectRequest, TeamMember, User } from '../types';
 import { formatAmountToWan } from '../utils/formatAmount';
 import { getStatusText } from '../utils/statusUtils';
+import { useAuthStore } from '../store/authStore';
 import dayjs from 'dayjs';
 
 const { TextArea } = Input;
@@ -43,6 +44,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
 }) => {
   const [form] = Form.useForm();
   const [activeTab, setActiveTab] = useState('basic');
+  const { user: currentUser } = useAuthStore();
 
   useEffect(() => {
     if (initialValues) {
@@ -218,6 +220,28 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
               </Form.Item>
             </Col>
           </Row>
+
+          {/* 项目分类字段 - 只对项目经理或管理员显示 */}
+          {(currentUser?.role === 'ADMIN' || 
+            (initialValues?.projectManagerId && currentUser?.id === initialValues.projectManagerId) ||
+            (!isEdit && currentUser?.role === 'USER')) && (
+            <Row gutter={16}>
+              <Col span={12}>
+                <Form.Item
+                  name="category"
+                  label="项目分类"
+                  initialValue={ProjectCategory.ACTIVE}
+                >
+                  <Select placeholder="请选择项目分类">
+                    <Option value={ProjectCategory.INACTIVE}>不活跃</Option>
+                    <Option value={ProjectCategory.ACTIVE}>活跃</Option>
+                    <Option value={ProjectCategory.KEY}>重点</Option>
+                    <Option value={ProjectCategory.CLOSED}>已成交</Option>
+                  </Select>
+                </Form.Item>
+              </Col>
+            </Row>
+          )}
         </div>
       ),
     },

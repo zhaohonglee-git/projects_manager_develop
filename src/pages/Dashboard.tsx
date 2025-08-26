@@ -23,7 +23,7 @@ import dayjs from 'dayjs';
 import { useProjectStore } from '../store/projectStore';
 import { useAuthStore } from '../store/authStore';
 import { api } from '../lib/api';
-import { Project, ProjectStatus, Priority } from '../types';
+import { Project, ProjectStatus, Priority, ProjectCategory } from '../types';
 import { getStatusText, getStatusColor } from '../utils/statusUtils';
 
 const Dashboard: React.FC = () => {
@@ -158,8 +158,8 @@ const Dashboard: React.FC = () => {
         <Col span={6}>
           <Card>
             <Statistic
-              title={getStatusText(ProjectStatus.LV5)}
-              value={stats?.projectsByStatus?.LV5 || 0}
+              title="Lv7：党委会过会"
+              value={stats?.projectsByStatus?.LV7 || 0}
               prefix={<ClockCircleOutlined />}
               valueStyle={{ color: '#fa8c16' }}
               loading={statsLoading}
@@ -180,10 +180,58 @@ const Dashboard: React.FC = () => {
         <Col span={6}>
           <Card>
             <Statistic
-              title={getStatusText(ProjectStatus.LV2)}
-              value={stats?.projectsByStatus?.LV2 || 0}
+              title="本年度我支持的项目合同累计金额（万元）"
+              value={stats?.totalContractAmount || 0}
               prefix={<PauseCircleOutlined />}
               valueStyle={{ color: '#f5222d' }}
+              loading={statsLoading}
+            />
+          </Card>
+        </Col>
+      </Row>
+
+      {/* 项目分类统计 */}
+      <Row gutter={24} className="mb-6">
+        <Col span={6}>
+          <Card>
+            <Statistic
+              title="活跃项目"
+              value={stats?.projectsByCategory?.ACTIVE || 0}
+              prefix={<ProjectOutlined />}
+              valueStyle={{ color: '#1890ff' }}
+              loading={statsLoading}
+            />
+          </Card>
+        </Col>
+        <Col span={6}>
+          <Card>
+            <Statistic
+              title="重点项目"
+              value={stats?.projectsByCategory?.KEY || 0}
+              prefix={<CheckCircleOutlined />}
+              valueStyle={{ color: '#f5222d' }}
+              loading={statsLoading}
+            />
+          </Card>
+        </Col>
+        <Col span={6}>
+          <Card>
+            <Statistic
+              title="已成交项目"
+              value={stats?.projectsByCategory?.CLOSED || 0}
+              prefix={<CheckCircleOutlined />}
+              valueStyle={{ color: '#52c41a' }}
+              loading={statsLoading}
+            />
+          </Card>
+        </Col>
+        <Col span={6}>
+          <Card>
+            <Statistic
+              title="不活跃项目"
+              value={stats?.projectsByCategory?.INACTIVE || 0}
+              prefix={<PauseCircleOutlined />}
+              valueStyle={{ color: '#8c8c8c' }}
               loading={statsLoading}
             />
           </Card>

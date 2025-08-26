@@ -29,7 +29,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { useProjectStore } from '../store/projectStore';
-import { Project, ProjectStatus, Priority, CreateProjectRequest, User } from '../types';
+import { Project, ProjectStatus, Priority, ProjectCategory, CreateProjectRequest, User } from '../types';
 import ProjectForm from '../components/ProjectForm';
 import { userService } from '../services/userService';
 import { formatAmountToWan } from '../utils/formatAmount';
@@ -39,6 +39,38 @@ import { exportSelectedProjects, exportAllProjects } from '../utils/excelExport'
 const { Option } = Select;
 const { RangePicker } = DatePicker;
 const { TextArea } = Input;
+
+// 获取分类颜色
+const getCategoryColor = (category: ProjectCategory) => {
+  switch (category) {
+    case ProjectCategory.INACTIVE:
+      return 'default';
+    case ProjectCategory.ACTIVE:
+      return 'blue';
+    case ProjectCategory.KEY:
+      return 'red';
+    case ProjectCategory.CLOSED:
+      return 'green';
+    default:
+      return 'default';
+  }
+};
+
+// 获取分类文本
+const getCategoryText = (category: ProjectCategory) => {
+  switch (category) {
+    case ProjectCategory.INACTIVE:
+      return '不活跃';
+    case ProjectCategory.ACTIVE:
+      return '活跃';
+    case ProjectCategory.KEY:
+      return '重点';
+    case ProjectCategory.CLOSED:
+      return '已成交';
+    default:
+      return '未知';
+  }
+};
 
 const ProjectList: React.FC = () => {
   const navigate = useNavigate();
@@ -286,6 +318,18 @@ const ProjectList: React.FC = () => {
       ),
     },
     {
+      title: '项目分类',
+      dataIndex: 'category',
+      key: 'category',
+      sorter: true,
+      width: 100,
+      render: (category: ProjectCategory) => (
+        <Tag color={getCategoryColor(category)}>
+          {getCategoryText(category)}
+        </Tag>
+      ),
+    },
+    {
       title: '合同金额（万元）',
       dataIndex: 'contractAmount',
       key: 'contractAmount',
@@ -394,7 +438,7 @@ const ProjectList: React.FC = () => {
                 prefix={<SearchOutlined />}
               />
             </Col>
-            <Col span={4}>
+            <Col span={3}>
               <Select
                 placeholder="状态筛选"
                 allowClear
@@ -411,7 +455,7 @@ const ProjectList: React.FC = () => {
                 <Option value={ProjectStatus.LV9}>{getStatusText(ProjectStatus.LV9)}</Option>
               </Select>
             </Col>
-            <Col span={4}>
+            <Col span={3}>
               <Select
                 placeholder="优先级筛选"
                 allowClear
@@ -424,7 +468,20 @@ const ProjectList: React.FC = () => {
                 <Option value={Priority.URGENT}>紧急</Option>
               </Select>
             </Col>
-            <Col span={4}>
+            <Col span={3}>
+              <Select
+                placeholder="分类筛选"
+                allowClear
+                onChange={(value) => handleFilterChange('category', value)}
+                className="w-full"
+              >
+                <Option value={ProjectCategory.INACTIVE}>不活跃</Option>
+                <Option value={ProjectCategory.ACTIVE}>活跃</Option>
+                <Option value={ProjectCategory.KEY}>重点</Option>
+                <Option value={ProjectCategory.CLOSED}>已成交</Option>
+              </Select>
+            </Col>
+            <Col span={3}>
               <Select
                 placeholder="项目经理筛选"
                 allowClear

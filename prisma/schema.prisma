@@ -72,6 +72,9 @@ model Project {
   secondStageTeam  Json?   // 招投标支持阶段团队 (JSON格式存储)
   thirdStageTeam   Json?   // 细化设计阶段团队 (JSON格式存储)
   
+  // 项目分类
+  category         ProjectCategory @default(ACTIVE) // 项目分类：不活跃、活跃、重点、已成交
+  
   // Relations
   ownerId     String
   owner       User     @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Cascade)
@@ -107,4 +110,11 @@ enum ProjectOwnership {
   EQUIPMENT_SALES  // 设备销售
   OPERATION        // 运营
   INDUSTRY_SERVICE // 产业服务
+}
+
+enum ProjectCategory {
+  INACTIVE    // 不活跃
+  ACTIVE      // 活跃
+  KEY         // 重点
+  CLOSED      // 已成交
 }

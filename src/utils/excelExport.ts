@@ -15,9 +15,9 @@ interface ExcelRow {
   项目支撑时间: string;
   项目归属: string;
   合同金额: string;
-  材料成本: string;
-  运输成本: string;
-  毛利润: string;
+  物料成本: string;
+  交付成本: string;
+  毛利: string;
   毛利率: string;
   里程碑事件: string;
   本周工作: string;
@@ -117,9 +117,9 @@ const convertProjectToExcelRow = (project: Project, index: number, users: User[]
     项目支撑时间: project.supportTime || '',
     项目归属: getProjectOwnershipText(project.projectOwnership),
     合同金额: formatAmountAsNumber(project.contractAmount),
-    材料成本: formatAmount(project.materialCost),
-    运输成本: formatAmount(project.deliveryCost),
-    毛利润: formatAmount(project.grossProfit),
+    物料成本: formatAmountAsNumber(project.materialCost),
+    交付成本: formatAmountAsNumber(project.deliveryCost),
+    毛利: formatAmountAsNumber(project.grossProfit),
     毛利率: formatPercentage(project.grossProfitRate),
     里程碑事件: project.milestones || '',
     本周工作: project.weeklyWork || '',
@@ -157,9 +157,9 @@ export const exportProjectsToExcel = (projects: Project[], users: User[] = [], f
       { wch: 15 },  // 项目支撑时间
       { wch: 12 },  // 项目归属
       { wch: 15 },  // 合同金额
-      { wch: 15 },  // 材料成本
-      { wch: 15 },  // 运输成本
-      { wch: 15 },  // 毛利润
+      { wch: 15 },  // 物料成本
+      { wch: 15 },  // 交付成本
+      { wch: 15 },  // 毛利
       { wch: 10 },  // 毛利率
       { wch: 30 },  // 里程碑事件
       { wch: 25 },  // 本周工作

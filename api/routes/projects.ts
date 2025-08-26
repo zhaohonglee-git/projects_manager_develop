@@ -47,6 +47,7 @@ const createProjectSchema = z.object({
   projectIntro: z.string().nullable().optional(), // 项目简介
   projectManagerId: z.string().nullable().optional(), // 项目经理
   marketStaff: z.string().nullable().optional(), // 市场人员
+  category: z.enum(['INACTIVE', 'ACTIVE', 'KEY', 'CLOSED']).optional(), // 项目分类
   
   // 项目推动汇报
   projectOwnership: z.enum(['EQUIPMENT_SALES', 'OPERATION', 'INDUSTRY_SERVICE']).nullable().optional(), // 项目归属
@@ -94,6 +95,7 @@ const updateProjectSchema = z.object({
   projectIntro: z.string().nullable().optional(), // 项目简介
   projectManagerId: z.string().nullable().optional(), // 项目经理
   marketStaff: z.string().nullable().optional(), // 市场人员
+  category: z.enum(['INACTIVE', 'ACTIVE', 'KEY', 'CLOSED']).optional(), // 项目分类
   
   // 项目推动汇报
   projectOwnership: z.enum(['EQUIPMENT_SALES', 'OPERATION', 'INDUSTRY_SERVICE']).nullable().optional(), // 项目归属
@@ -342,7 +344,7 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
     });
     
     const validatedData = updateProjectSchema.parse(req.body);
-    const { startDate, endDate, name, ...projectData } = validatedData;
+    const { startDate, endDate, name, category, ...projectData } = validatedData;
     
     console.log('Validated data:', validatedData);
     console.log('Project data after excluding name:', projectData);
@@ -359,6 +361,11 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
     // 检查权限：管理员可以访问所有项目，普通用户只能访问自己的项目
     if (req.user!.role !== 'ADMIN' && existingProject.ownerId !== req.user!.id) {
       return res.status(403).json({ error: 'Access denied' });
+    }
+
+    // 检查分类更新权限：只有项目经理才能修改项目分类
+    if (category !== undefined && existingProject.projectManagerId !== req.user!.id && req.user!.role !== 'ADMIN') {
+      return res.status(403).json({ error: '只有项目经理才能修改项目分类' });
     }
 
     // 如果要更新项目名称，检查是否与其他项目重复
@@ -399,6 +406,7 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
         ...(marketStaff !== undefined && {
           marketStaff: marketStaff
         }),
+        ...(category !== undefined && { category }),
         // 处理团队分工字段
         ...(firstStageTeam !== undefined && { firstStageTeam }),
         ...(secondStageTeam !== undefined && { secondStageTeam }),

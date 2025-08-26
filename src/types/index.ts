@@ -53,6 +53,7 @@ export interface Project {
   supportTime?: string;           // 支持时间
   projectOwnership?: ProjectOwnership; // 项目归属
   budget?: number;                // 项目预计金额（数值，单位：万元）
+  category?: ProjectCategory;     // 项目分类
   
   // 人员信息
   projectManagerId?: string;      // 项目经理ID
@@ -106,6 +107,13 @@ export enum ProjectOwnership {
   INDUSTRY_SERVICE = 'INDUSTRY_SERVICE' // 产业服务
 }
 
+export enum ProjectCategory {
+  INACTIVE = 'INACTIVE',  // 不活跃
+  ACTIVE = 'ACTIVE',      // 活跃
+  KEY = 'KEY',            // 重点
+  CLOSED = 'CLOSED'       // 已成交
+}
+
 // 认证相关类型
 export interface LoginRequest {
   email: string;
@@ -141,6 +149,7 @@ export interface CreateProjectRequest {
   supportTime?: string;
   projectOwnership?: ProjectOwnership;
   budget?: number;
+  category?: ProjectCategory;
   
   // 人员信息
   projectManagerId?: string;
@@ -186,6 +195,8 @@ export interface UserStats {
   totalProjects: number;
   projectsByStatus: Record<ProjectStatus, number>;
   projectsByPriority: Record<Priority, number>;
+  projectsByCategory: Record<ProjectCategory, number>;
+  totalContractAmount: number;
 }
 
 // 查询参数类型
