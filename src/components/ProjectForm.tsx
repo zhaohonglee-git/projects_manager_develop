@@ -56,53 +56,55 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
         materialCost: initialValues.materialCost,
         deliveryCost: initialValues.deliveryCost,
         grossProfit: initialValues.grossProfit,
+        // 确保团队分工字段被正确设置
+        firstStageTeam: initialValues.firstStageTeam || [],
+        secondStageTeam: initialValues.secondStageTeam || [],
+        thirdStageTeam: initialValues.thirdStageTeam || [],
       };
+
       form.setFieldsValue(formValues);
     }
   }, [initialValues, form]);
 
   const handleSubmit = async (values: any) => {
     try {
-      console.log('表单原始数据:', values);
+      
+      // 检查表单验证状态
+      try {
+        await form.validateFields();
+      } catch (validationError) {
+        message.error('请检查表单填写是否正确');
+        return;
+      }
       
       const { dateRange, ...otherValues } = values;
       
-      // 调试金额转换
-      console.log('金额转换前:', {
-        budget: values.budget,
-        contractAmount: values.contractAmount,
-        materialCost: values.materialCost,
-        deliveryCost: values.deliveryCost,
-        grossProfit: values.grossProfit
-      });
+
       
       const formData = {
         ...otherValues,
         startDate: dateRange?.[0]?.format('YYYY-MM-DD'),
         endDate: dateRange?.[1]?.format('YYYY-MM-DD'),
-        // 金额字段直接以万元提交，不进行转换
-        budget: values.budget,
-        contractAmount: values.contractAmount,
-        materialCost: values.materialCost,
-        deliveryCost: values.deliveryCost,
-        grossProfit: values.grossProfit,
+        // 转换金额字段
+        budget: values.budget ? Number(values.budget) : undefined,
+        contractAmount: values.contractAmount ? Number(values.contractAmount) : undefined,
+        materialCost: values.materialCost ? Number(values.materialCost) : undefined,
+        deliveryCost: values.deliveryCost ? Number(values.deliveryCost) : undefined,
+        grossProfit: values.grossProfit ? Number(values.grossProfit) : undefined,
+        grossProfitMargin: values.grossProfitMargin ? Number(values.grossProfitMargin) : undefined,
       };
       
-      console.log('金额转换后:', {
-        budget: formData.budget,
-        contractAmount: formData.contractAmount,
-        materialCost: formData.materialCost,
-        deliveryCost: formData.deliveryCost,
-        grossProfit: formData.grossProfit
-      });
-      
-      console.log('最终提交数据:', formData);
+      if (typeof onSubmit !== 'function') {
+        message.error('提交函数配置错误');
+        return;
+      }
       
       await onSubmit(formData);
+      
+      // 重置表单
       form.resetFields();
     } catch (error) {
-      console.error('提交错误详情:', error);
-      message.error('提交失败，请重试');
+      message.error(`提交失败: ${error instanceof Error ? error.message : '未知错误'}`);
     }
   };
 
@@ -148,7 +150,6 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                         }
                         return Promise.resolve();
                       } catch (error) {
-                        console.error('项目名称验证失败:', error);
                         // 网络错误时不阻止提交，只在控制台记录错误
                         return Promise.resolve();
                       }
@@ -394,7 +395,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
         <div className="space-y-6">
           {/* 第一阶段团队 */}
           <Card title="售前方案支持阶段" size="small">
-            <Form.List name="teamPhase1">
+            <Form.List name="firstStageTeam">
               {(fields, { add, remove }) => (
                 <>
                   {fields.map(({ key, name, ...restField }) => (
@@ -445,7 +446,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
 
           {/* 第二阶段团队 */}
           <Card title="招投标支持阶段" size="small">
-            <Form.List name="teamPhase2">
+            <Form.List name="secondStageTeam">
               {(fields, { add, remove }) => (
                 <>
                   {fields.map(({ key, name, ...restField }) => (
@@ -496,7 +497,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
 
           {/* 第三阶段团队 */}
           <Card title="细化设计阶段" size="small">
-            <Form.List name="teamPhase3">
+            <Form.List name="thirdStageTeam">
               {(fields, { add, remove }) => (
                 <>
                   {fields.map(({ key, name, ...restField }) => (
@@ -554,6 +555,9 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
       form={form}
       layout="vertical"
       onFinish={handleSubmit}
+      onFinishFailed={(errorInfo) => {
+        message.error('请检查表单填写是否正确');
+      }}
       className="project-form"
     >
       <Tabs
@@ -570,7 +574,12 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
           <Button onClick={onCancel}>
             取消
           </Button>
-          <Button type="primary" htmlType="submit" loading={loading}>
+          <Button 
+            type="primary" 
+            htmlType="submit" 
+            loading={loading}
+
+          >
             {isEdit ? '保存修改' : '创建项目'}
           </Button>
         </Space>

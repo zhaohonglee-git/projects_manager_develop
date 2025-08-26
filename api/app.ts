@@ -32,6 +32,12 @@ app.use('/api/auth', authRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/users', userRoutes);
 
+// 调试日志端点
+app.post('/api/debug-log', (req, res) => {
+  console.log('🔍 前端调试信息:', req.body);
+  res.json({ success: true });
+});
+
 /**
  * health
  */

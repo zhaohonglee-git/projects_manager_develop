@@ -168,6 +168,15 @@ router.get('/', authenticateToken, async (req: AuthRequest, res) => {
       prisma.project.count({ where })
     ]);
 
+    // 添加调试信息
+    console.log('后端返回的项目数据示例:', projects[0] ? {
+      id: projects[0].id,
+      name: projects[0].name,
+      firstStageTeam: projects[0].firstStageTeam,
+      secondStageTeam: projects[0].secondStageTeam,
+      thirdStageTeam: projects[0].thirdStageTeam
+    } : '无项目数据');
+
     res.json({
       success: true,
       data: projects,
@@ -360,7 +369,13 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
       }
     }
 
-    const { projectManagerId, marketStaffId, ...restProjectData } = projectData;
+    const { projectManagerId, marketStaffId, firstStageTeam, secondStageTeam, thirdStageTeam, ...restProjectData } = projectData;
+    
+    console.log('团队分工数据:', {
+      firstStageTeam,
+      secondStageTeam,
+      thirdStageTeam
+    });
     
     const project = await prisma.project.update({
       where: { id },
@@ -375,6 +390,10 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
         ...(marketStaffId !== undefined && {
           marketStaff: marketStaffId ? { connect: { id: marketStaffId } } : { disconnect: true }
         }),
+        // 处理团队分工字段
+        ...(firstStageTeam !== undefined && { firstStageTeam }),
+        ...(secondStageTeam !== undefined && { secondStageTeam }),
+        ...(thirdStageTeam !== undefined && { thirdStageTeam }),
       },
       include: {
         owner: {

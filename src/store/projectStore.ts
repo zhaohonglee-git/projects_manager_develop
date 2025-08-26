@@ -52,13 +52,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
       });
       
       if (response.data.success) {
-        // 调试：打印API响应数据
-        console.log('=== API响应数据 ===');
-        console.log('完整响应:', response.data);
-        console.log('项目数据:', response.data.data);
-        if (response.data.data && response.data.data.length > 0) {
-          console.log('第一个项目的contractAmount:', response.data.data[0].contractAmount);
-        }
+
         
         set({
           projects: response.data.data,
@@ -124,12 +118,12 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
     try {
       set({ isLoading: true });
       
-      console.log('Store updateProject调用，ID:', id, '数据:', data);
+
       const response = await api.put(`/projects/${id}`, data);
       
       if (response.data.success) {
         const updatedProject = response.data.data;
-        console.log('Store updateProject API响应成功，更新后的项目:', updatedProject);
+
         
         // 更新项目列表和当前项目
         set((state) => {
@@ -138,8 +132,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
             currentProject: state.currentProject?.id === id ? updatedProject : state.currentProject,
             isLoading: false,
           };
-          console.log('Store状态已更新，新的projects数量:', newState.projects.length);
-          console.log('Store状态已更新，currentProject ID:', newState.currentProject?.id);
+
           return newState;
         });
         
@@ -149,7 +142,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
       }
     } catch (error: any) {
       set({ isLoading: false });
-      console.error('Store updateProject失败:', error);
+
       throw new Error(error.response?.data?.error || error.message || '更新项目失败');
     }
   },

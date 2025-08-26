@@ -63,26 +63,13 @@ const ProjectList: React.FC = () => {
   const [selectedProjects, setSelectedProjects] = useState<Project[]>([]);
 
   useEffect(() => {
-    fetchProjects();
     loadUsers();
+    fetchProjects();
   }, []);
+  
 
-  // 调试：打印项目数据
-  useEffect(() => {
-    console.log('=== 调试项目数据 ===');
-    console.log('项目列表:', projects);
-    if (projects && projects.length > 0) {
-      projects.forEach((project, index) => {
-        console.log(`项目 ${index + 1}:`, {
-          id: project.id,
-          name: project.name,
-          contractAmount: project.contractAmount,
-          contractAmountType: typeof project.contractAmount,
-          contractAmountValue: project.contractAmount
-        });
-      });
-    }
-  }, [projects]);
+
+
 
   const loadUsers = async () => {
     try {
@@ -133,9 +120,7 @@ const ProjectList: React.FC = () => {
   const handleEditSubmit = async (values: CreateProjectRequest) => {
     try {
       if (editingProject) {
-        console.log('ProjectList编辑提交数据:', values);
         await updateProject(editingProject.id, values);
-        console.log('ProjectList项目更新成功，store状态已自动更新');
         
         // 关闭模态框和清空编辑状态
         setEditModalVisible(false);
@@ -397,6 +382,7 @@ const ProjectList: React.FC = () => {
                 icon={<PlusOutlined />}
                 onClick={() => setCreateModalVisible(true)}
               >新建项目</Button>
+
             </Col>
           </Row>
 
@@ -542,7 +528,6 @@ const ProjectList: React.FC = () => {
         }}
         footer={null}
         width={1000}
-        destroyOnClose
       >
         {editingProject && (
           <ProjectForm
@@ -554,6 +539,7 @@ const ProjectList: React.FC = () => {
             loading={isLoading}
             isEdit={true}
             initialValues={{
+              id: editingProject.id, // 添加项目ID，用于名称重复验证时排除当前项目
               name: editingProject.name,
               description: editingProject.description,
               projectIntro: editingProject.projectIntro,

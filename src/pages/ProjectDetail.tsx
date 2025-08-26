@@ -87,18 +87,21 @@ const ProjectDetail: React.FC = () => {
     };
   }, [id, fetchProject]);
 
+  // 根据用户ID获取用户名字的辅助函数
+  const getUserNameById = (userId: string) => {
+    const user = users.find(u => u.id === userId);
+    return user ? user.name : userId; // 如果找不到用户，返回原ID
+  };
+
   const handleEdit = async (values: any) => {
     if (!currentProject) return;
 
     try {
-      console.log('ProjectDetail编辑提交数据:', values);
       await updateProject(currentProject.id, values);
       message.success('项目更新成功！');
       setEditModalVisible(false);
       // 不需要调用 fetchProject()，因为 updateProject 已经更新了 store 中的 currentProject
-      console.log('ProjectDetail项目更新成功，store状态已自动更新');
     } catch (error: any) {
-      console.error('ProjectDetail更新失败:', error);
       message.error(error.message);
     }
   };
@@ -326,7 +329,7 @@ const ProjectDetail: React.FC = () => {
                         <Descriptions.Item label="团队成员">
                           {currentProject.firstStageTeam?.map((member: any, index: number) => (
                             <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
-                              <div><strong>成员:</strong> {member.userId || '未指定'}</div>
+                              <div><strong>成员:</strong> {getUserNameById(member.userId) || '未指定'}</div>
                               <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
                             </div>
                           )) || '暂无团队成员'}
@@ -340,7 +343,7 @@ const ProjectDetail: React.FC = () => {
                         <Descriptions.Item label="团队成员">
                           {currentProject.secondStageTeam?.map((member: any, index: number) => (
                             <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
-                              <div><strong>成员:</strong> {member.userId || '未指定'}</div>
+                              <div><strong>成员:</strong> {getUserNameById(member.userId) || '未指定'}</div>
                               <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
                             </div>
                           )) || '暂无团队成员'}
@@ -354,7 +357,7 @@ const ProjectDetail: React.FC = () => {
                         <Descriptions.Item label="团队成员">
                           {currentProject.thirdStageTeam?.map((member: any, index: number) => (
                             <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
-                              <div><strong>成员:</strong> {member.userId || '未指定'}</div>
+                              <div><strong>成员:</strong> {getUserNameById(member.userId) || '未指定'}</div>
                               <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
                             </div>
                           )) || '暂无团队成员'}
@@ -508,6 +511,7 @@ const ProjectDetail: React.FC = () => {
               loading={isLoading}
               isEdit={true}
               initialValues={{
+                id: currentProject.id, // 添加项目ID，用于名称重复验证时排除当前项目
                 name: currentProject.name,
                 description: currentProject.description,
                 projectIntro: currentProject.projectIntro,
