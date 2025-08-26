@@ -23,9 +23,11 @@ import {
 } from '@ant-design/icons';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useProjectStore } from '../store/projectStore';
+import { useAuthStore } from '../store/authStore';
 import { Project, ProjectStatus } from '../types';
 import { formatAmountToWan } from '../utils/formatAmount';
 import { getStatusText, getStatusColor } from '../utils/statusUtils';
+import { getProjectAccess } from '../utils/permissions';
 
 const { TextArea } = Input;
 const { Text } = Typography;
@@ -41,11 +43,15 @@ const ProjectProgressReport: React.FC = () => {
     clearCurrentProject,
   } = useProjectStore();
 
+  const { user } = useAuthStore();
   const [form] = Form.useForm();
   const [isEditing, setIsEditing] = useState(false);
   const [weeklyWorkLastEditedAt, setWeeklyWorkLastEditedAt] = useState<string | undefined>();
   const [nextWeekPlanLastEditedAt, setNextWeekPlanLastEditedAt] = useState<string | undefined>();
   const [selectedStatus, setSelectedStatus] = useState<ProjectStatus | undefined>();
+  
+  // 获取当前用户在项目中的权限
+  const projectAccess = currentProject && user ? getProjectAccess(currentProject, user) : null;
 
   useEffect(() => {
     if (id) {
@@ -144,6 +150,22 @@ const ProjectProgressReport: React.FC = () => {
     );
   }
 
+  // 权限检查：如果用户没有查看权限，显示无权限提示
+  if (!projectAccess?.canView) {
+    return (
+      <div className="p-6">
+        <Card>
+          <div className="text-center py-8">
+            <p className="text-gray-500 text-lg">您没有权限访问此项目</p>
+            <Button type="primary" onClick={() => navigate('/projects')}>
+              返回项目列表
+            </Button>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="p-6 max-w-6xl mx-auto">
       {/* 页面头部 */}
@@ -210,30 +232,32 @@ const ProjectProgressReport: React.FC = () => {
       <Card 
         title="项目推动简报"
         extra={
-          <Space>
-            {!isEditing ? (
-              <Button
-                type="primary"
-                icon={<EditOutlined />}
-                onClick={() => setIsEditing(true)}
-              >
-                编辑简报
-              </Button>
-            ) : (
-              <>
-                <Button onClick={handleCancel}>
-                  取消
-                </Button>
+          projectAccess?.canEditProgress ? (
+            <Space>
+              {!isEditing ? (
                 <Button
                   type="primary"
-                  icon={<SaveOutlined />}
-                  onClick={() => form.submit()}
+                  icon={<EditOutlined />}
+                  onClick={() => setIsEditing(true)}
                 >
-                  保存
+                  编辑简报
                 </Button>
-              </>
-            )}
-          </Space>
+              ) : (
+                <>
+                  <Button onClick={handleCancel}>
+                    取消
+                  </Button>
+                  <Button
+                    type="primary"
+                    icon={<SaveOutlined />}
+                    onClick={() => form.submit()}
+                  >
+                    保存
+                  </Button>
+                </>
+              )}
+            </Space>
+          ) : null
         }
       >
         {/* 项目阶段显示区域 */}

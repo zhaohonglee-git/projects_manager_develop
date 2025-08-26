@@ -36,11 +36,13 @@ import {
 import { useParams, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { useProjectStore } from '../store/projectStore';
+import { useAuthStore } from '../store/authStore';
 import { userService } from '../services/userService';
 import { Project, ProjectStatus, Priority, User } from '../types';
 import ProjectForm from '../components/ProjectForm';
 import { formatAmountToWan, formatGrossProfitRate } from '../utils/formatAmount';
 import { getStatusText, getStatusColor } from '../utils/statusUtils';
+import { getProjectAccess } from '../utils/permissions';
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -59,8 +61,12 @@ const ProjectDetail: React.FC = () => {
     clearCurrentProject,
   } = useProjectStore();
   
+  const { user } = useAuthStore();
   const [users, setUsers] = useState<User[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
+  
+  // 获取当前用户在项目中的权限
+  const projectAccess = currentProject && user ? getProjectAccess(currentProject, user) : null;
 
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [form] = Form.useForm();
@@ -238,16 +244,20 @@ const ProjectDetail: React.FC = () => {
           </Col>
           <Col>
             <Space>
-              <Button
-                icon={<EditOutlined />}
-                onClick={openEditModal}
-              >编辑项目</Button>
+              {projectAccess?.canEdit && (
+                <Button
+                  icon={<EditOutlined />}
+                  onClick={openEditModal}
+                >编辑项目</Button>
+              )}
 
-              <Button
-                danger
-                icon={<DeleteOutlined />}
-                onClick={handleDelete}
-              >删除项目</Button>
+              {projectAccess?.canDelete && (
+                <Button
+                  danger
+                  icon={<DeleteOutlined />}
+                  onClick={handleDelete}
+                >删除项目</Button>
+              )}
             </Space>
           </Col>
         </Row>
@@ -463,15 +473,17 @@ const ProjectDetail: React.FC = () => {
                     </Row>
                     
                     {/* 编辑按钮 */}
-                    <div className="text-center pt-4">
-                      <Button 
-                        type="primary" 
-                        icon={<EditOutlined />}
-                        onClick={() => navigate(`/projects/${currentProject.id}/progress-report`)}
-                      >
-                        编辑项目推动汇报
-                      </Button>
-                    </div>
+                    {projectAccess?.canEditProgress && (
+                      <div className="text-center pt-4">
+                        <Button 
+                          type="primary" 
+                          icon={<EditOutlined />}
+                          onClick={() => navigate(`/projects/${currentProject.id}/progress-report`)}
+                        >
+                          编辑项目推动汇报
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </div>
               ),

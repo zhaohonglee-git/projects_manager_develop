@@ -5,6 +5,34 @@ import { authenticateToken, AuthRequest } from '../middleware/auth';
 
 const router = Router();
 
+// 权限检查辅助函数
+const isProjectCollaborator = (project: any, userId: string): boolean => {
+  // 检查用户是否在任何一个团队中
+  const allTeams = [
+    ...(project.firstStageTeam || []),
+    ...(project.secondStageTeam || []),
+    ...(project.thirdStageTeam || [])
+  ];
+  
+  return allTeams.some(member => member.userId === userId);
+};
+
+// 检查用户是否有项目访问权限（创建者、管理员或团队成员）
+const hasProjectAccess = (project: any, user: any): boolean => {
+  // 管理员可以访问所有项目
+  if (user.role === 'ADMIN') {
+    return true;
+  }
+  
+  // 项目创建者可以访问
+  if (project.ownerId === user.id) {
+    return true;
+  }
+  
+  // 团队成员可以访问
+  return isProjectCollaborator(project, user.id);
+};
+
 // 验证schemas
 const createProjectSchema = z.object({
   name: z.string().min(1, 'Project name is required'),
@@ -111,11 +139,7 @@ router.get('/', authenticateToken, async (req: AuthRequest, res) => {
     // 构建查询条件
     const where: any = {};
     
-    // 普通用户只能看到自己的项目，管理员可以看到所有项目
-    if (req.user!.role !== 'ADMIN') {
-      where.ownerId = req.user!.id;
-    }
-
+    // 构建基础查询条件
     if (status) {
       where.status = status;
     }
@@ -135,31 +159,36 @@ router.get('/', authenticateToken, async (req: AuthRequest, res) => {
       ];
     }
 
-    const [projects, total] = await Promise.all([
-      prisma.project.findMany({
-        where,
-        skip,
-        take: limitNum,
-        orderBy: { createdAt: 'desc' },
-        include: {
-          owner: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-            }
-          },
-          projectManager: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-            }
+    // 获取所有符合基础条件的项目
+    let allProjects = await prisma.project.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      include: {
+        owner: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          }
+        },
+        projectManager: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
           }
         }
-      }),
-      prisma.project.count({ where })
-    ]);
+      }
+    });
+
+    // 如果不是管理员，过滤出用户有权限访问的项目
+    if (req.user!.role !== 'ADMIN') {
+      allProjects = allProjects.filter(project => hasProjectAccess(project, req.user!));
+    }
+
+    // 应用分页
+    const total = allProjects.length;
+    const projects = allProjects.slice(skip, skip + limitNum);
 
     // 添加调试信息
     console.log('后端返回的项目数据示例:', projects[0] ? {
@@ -217,8 +246,8 @@ router.get('/:id', authenticateToken, async (req: AuthRequest, res) => {
       return res.status(404).json({ error: 'Project not found' });
     }
 
-    // 检查权限：管理员可以访问所有项目，普通用户只能访问自己的项目
-    if (req.user!.role !== 'ADMIN' && project.ownerId !== req.user!.id) {
+    // 检查权限：使用新的权限检查函数
+    if (!hasProjectAccess(project, req.user!)) {
       return res.status(403).json({ error: 'Access denied' });
     }
 

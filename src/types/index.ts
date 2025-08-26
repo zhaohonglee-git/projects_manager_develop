@@ -14,6 +14,22 @@ export enum UserRole {
   USER = 'USER'
 }
 
+// 项目权限类型
+export enum ProjectPermission {
+  OWNER = 'OWNER',           // 项目创建者，拥有所有权限
+  COLLABORATOR = 'COLLABORATOR', // 协作成员，只能查看和编辑项目推动汇报
+  VIEWER = 'VIEWER'          // 仅查看权限（暂时保留，未来可能用到）
+}
+
+// 项目权限检查结果
+export interface ProjectAccess {
+  canView: boolean;          // 是否可以查看项目
+  canEdit: boolean;          // 是否可以编辑项目基本信息
+  canEditProgress: boolean;  // 是否可以编辑项目推动汇报
+  canDelete: boolean;        // 是否可以删除项目
+  permission: ProjectPermission; // 用户在该项目中的权限类型
+}
+
 // 团队成员类型
 export interface TeamMember {
   userId: string;

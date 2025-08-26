@@ -62,9 +62,9 @@ const formatAmount = (amount: number | undefined): string => {
 };
 
 // 格式化金额为纯数值（用于项目预计金额和合同金额）
-const formatAmountAsNumber = (amount: number | undefined): number | string => {
+const formatAmountAsNumber = (amount: number | undefined): string => {
   if (amount === undefined || amount === null) return '';
-  return amount;
+  return amount.toString();
 };
 
 // 格式化百分比
