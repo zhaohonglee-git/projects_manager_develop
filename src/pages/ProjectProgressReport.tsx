@@ -12,6 +12,8 @@ import {
   Spin,
   Divider,
   Typography,
+  Select,
+  Tag,
 } from 'antd';
 import {
   ArrowLeftOutlined,
@@ -21,8 +23,9 @@ import {
 } from '@ant-design/icons';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useProjectStore } from '../store/projectStore';
-import { Project } from '../types';
+import { Project, ProjectStatus } from '../types';
 import { formatAmountToWan } from '../utils/formatAmount';
+import { getStatusText, getStatusColor } from '../utils/statusUtils';
 
 const { TextArea } = Input;
 const { Text } = Typography;
@@ -42,6 +45,7 @@ const ProjectProgressReport: React.FC = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [weeklyWorkLastEditedAt, setWeeklyWorkLastEditedAt] = useState<string | undefined>();
   const [nextWeekPlanLastEditedAt, setNextWeekPlanLastEditedAt] = useState<string | undefined>();
+  const [selectedStatus, setSelectedStatus] = useState<ProjectStatus | undefined>();
 
   useEffect(() => {
     if (id) {
@@ -62,6 +66,8 @@ const ProjectProgressReport: React.FC = () => {
       // 初始化编辑时间
       setWeeklyWorkLastEditedAt(currentProject.weeklyWorkLastEditedAt);
       setNextWeekPlanLastEditedAt(currentProject.nextWeekPlanLastEditedAt);
+      // 初始化项目状态
+      setSelectedStatus(currentProject.status);
     }
   }, [currentProject, form]);
 
@@ -103,6 +109,7 @@ const ProjectProgressReport: React.FC = () => {
         nextWeekPlan: values.nextWeekPlan,
         weeklyWorkLastEditedAt: weeklyWorkLastEditedAt,
         nextWeekPlanLastEditedAt: nextWeekPlanLastEditedAt,
+        status: selectedStatus,
       });
       message.success('项目推动简报更新成功！');
       setIsEditing(false);
@@ -118,9 +125,12 @@ const ProjectProgressReport: React.FC = () => {
         weeklyWork: currentProject.weeklyWork || '',
         nextWeekPlan: currentProject.nextWeekPlan || '',
       });
+      setSelectedStatus(currentProject.status);
     }
     setIsEditing(false);
   };
+
+
 
   const handleBack = () => {
     navigate(`/projects/${id}`);
@@ -153,30 +163,7 @@ const ProjectProgressReport: React.FC = () => {
             </Space>
           </Col>
           <Col>
-            <Space>
-              {!isEditing ? (
-                <Button
-                  type="primary"
-                  icon={<EditOutlined />}
-                  onClick={() => setIsEditing(true)}
-                >
-                  编辑简报
-                </Button>
-              ) : (
-                <>
-                  <Button onClick={handleCancel}>
-                    取消
-                  </Button>
-                  <Button
-                    type="primary"
-                    icon={<SaveOutlined />}
-                    onClick={() => form.submit()}
-                  >
-                    保存
-                  </Button>
-                </>
-              )}
-            </Space>
+            {/* 编辑功能已移至项目推动简报卡片 */}
           </Col>
         </Row>
       </div>
@@ -208,8 +195,10 @@ const ProjectProgressReport: React.FC = () => {
           <Descriptions.Item label="毛利（万元）">
             {formatAmountToWan(currentProject.grossProfit)}
           </Descriptions.Item>
-          <Descriptions.Item label="项目状态">
-            {currentProject.status}
+          <Descriptions.Item label="项目阶段">
+            <Tag color={getStatusColor(currentProject.status)}>
+              {getStatusText(currentProject.status)}
+            </Tag>
           </Descriptions.Item>
           <Descriptions.Item label="项目简介" span={2}>
             {currentProject.description || '暂无项目简介'}
@@ -218,7 +207,68 @@ const ProjectProgressReport: React.FC = () => {
       </Card>
 
       {/* 项目推动简报表单 */}
-      <Card title="项目推动简报">
+      <Card 
+        title="项目推动简报"
+        extra={
+          <Space>
+            {!isEditing ? (
+              <Button
+                type="primary"
+                icon={<EditOutlined />}
+                onClick={() => setIsEditing(true)}
+              >
+                编辑简报
+              </Button>
+            ) : (
+              <>
+                <Button onClick={handleCancel}>
+                  取消
+                </Button>
+                <Button
+                  type="primary"
+                  icon={<SaveOutlined />}
+                  onClick={() => form.submit()}
+                >
+                  保存
+                </Button>
+              </>
+            )}
+          </Space>
+        }
+      >
+        {/* 项目阶段显示区域 */}
+         <div style={{ marginBottom: 24, padding: '16px', backgroundColor: '#fafafa', borderRadius: '6px' }}>
+           <div style={{ display: 'flex', alignItems: 'center' }}>
+             <span style={{ marginRight: 8, fontWeight: 500 }}>当前项目阶段：</span>
+             {!isEditing ? (
+               <Tag color={getStatusColor(currentProject.status)}>
+                 {getStatusText(currentProject.status)}
+               </Tag>
+             ) : (
+               <Select
+                 value={selectedStatus}
+                 onChange={setSelectedStatus}
+                 style={{ width: 200 }}
+                 size="small"
+                 placeholder="请选择项目阶段"
+               >
+                 {Object.values(ProjectStatus).map((status) => (
+                   <Select.Option key={status} value={status}>
+                     <Tag color={getStatusColor(status)} style={{ margin: 0 }}>
+                       {getStatusText(status)}
+                     </Tag>
+                   </Select.Option>
+                 ))}
+               </Select>
+             )}
+             {isEditing && (
+               <span style={{ marginLeft: 8, color: '#666', fontSize: '12px' }}>
+                 （可在编辑简报时同时更新项目阶段）
+               </span>
+             )}
+           </div>
+         </div>
+
         <Form
           form={form}
           layout="vertical"

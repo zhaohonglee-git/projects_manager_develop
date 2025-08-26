@@ -24,6 +24,7 @@ import { useProjectStore } from '../store/projectStore';
 import { useAuthStore } from '../store/authStore';
 import { api } from '../lib/api';
 import { Project, ProjectStatus, Priority } from '../types';
+import { getStatusText, getStatusColor } from '../utils/statusUtils';
 
 const Dashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -49,33 +50,9 @@ const Dashboard: React.FC = () => {
     }
   };
 
-  const getStatusColor = (status: ProjectStatus) => {
-    const colors = {
-      [ProjectStatus.LV2]: 'blue',
-      [ProjectStatus.LV3]: 'cyan',
-      [ProjectStatus.LV4]: 'geekblue',
-      [ProjectStatus.LV5]: 'purple',
-      [ProjectStatus.LV6]: 'magenta',
-      [ProjectStatus.LV7]: 'orange',
-      [ProjectStatus.LV8]: 'gold',
-      [ProjectStatus.LV9]: 'green',
-    };
-    return colors[status];
-  };
 
-  const getStatusText = (status: ProjectStatus) => {
-    const texts = {
-      [ProjectStatus.LV2]: 'Lv2',
-      [ProjectStatus.LV3]: 'Lv3',
-      [ProjectStatus.LV4]: 'Lv4',
-      [ProjectStatus.LV5]: 'Lv5',
-      [ProjectStatus.LV6]: 'Lv6',
-      [ProjectStatus.LV7]: 'Lv7',
-      [ProjectStatus.LV8]: 'Lv8',
-      [ProjectStatus.LV9]: 'Lv9',
-    };
-    return texts[status];
-  };
+
+
 
   const getPriorityColor = (priority: Priority) => {
     const colors = {
@@ -181,7 +158,7 @@ const Dashboard: React.FC = () => {
         <Col span={6}>
           <Card>
             <Statistic
-              title="Lv5阶段"
+              title={getStatusText(ProjectStatus.LV5)}
               value={stats?.projectsByStatus?.LV5 || 0}
               prefix={<ClockCircleOutlined />}
               valueStyle={{ color: '#fa8c16' }}
@@ -192,7 +169,7 @@ const Dashboard: React.FC = () => {
         <Col span={6}>
           <Card>
             <Statistic
-              title="Lv9阶段"
+              title={getStatusText(ProjectStatus.LV9)}
               value={stats?.projectsByStatus?.LV9 || 0}
               prefix={<CheckCircleOutlined />}
               valueStyle={{ color: '#52c41a' }}
@@ -203,7 +180,7 @@ const Dashboard: React.FC = () => {
         <Col span={6}>
           <Card>
             <Statistic
-              title="Lv2阶段"
+              title={getStatusText(ProjectStatus.LV2)}
               value={stats?.projectsByStatus?.LV2 || 0}
               prefix={<PauseCircleOutlined />}
               valueStyle={{ color: '#f5222d' }}

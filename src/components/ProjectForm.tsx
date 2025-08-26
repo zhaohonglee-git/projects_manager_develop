@@ -17,6 +17,7 @@ import {
 import { PlusOutlined, MinusCircleOutlined } from '@ant-design/icons';
 import { ProjectStatus, Priority, ProjectOwnership, CreateProjectRequest, TeamMember, User } from '../types';
 import { formatAmountToWan } from '../utils/formatAmount';
+import { getStatusText } from '../utils/statusUtils';
 import dayjs from 'dayjs';
 
 const { TextArea } = Input;
@@ -239,14 +240,14 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                 initialValue={ProjectStatus.LV2}
               >
                 <Select>
-                  <Option value={ProjectStatus.LV2}>Lv2</Option>
-                  <Option value={ProjectStatus.LV3}>Lv3</Option>
-                  <Option value={ProjectStatus.LV4}>Lv4</Option>
-                  <Option value={ProjectStatus.LV5}>Lv5</Option>
-                  <Option value={ProjectStatus.LV6}>Lv6</Option>
-                  <Option value={ProjectStatus.LV7}>Lv7</Option>
-                  <Option value={ProjectStatus.LV8}>Lv8</Option>
-                  <Option value={ProjectStatus.LV9}>Lv9</Option>
+                  <Option value={ProjectStatus.LV2}>{getStatusText(ProjectStatus.LV2)}</Option>
+                  <Option value={ProjectStatus.LV3}>{getStatusText(ProjectStatus.LV3)}</Option>
+                  <Option value={ProjectStatus.LV4}>{getStatusText(ProjectStatus.LV4)}</Option>
+                  <Option value={ProjectStatus.LV5}>{getStatusText(ProjectStatus.LV5)}</Option>
+                  <Option value={ProjectStatus.LV6}>{getStatusText(ProjectStatus.LV6)}</Option>
+                  <Option value={ProjectStatus.LV7}>{getStatusText(ProjectStatus.LV7)}</Option>
+                  <Option value={ProjectStatus.LV8}>{getStatusText(ProjectStatus.LV8)}</Option>
+                  <Option value={ProjectStatus.LV9}>{getStatusText(ProjectStatus.LV9)}</Option>
                 </Select>
               </Form.Item>
             </Col>

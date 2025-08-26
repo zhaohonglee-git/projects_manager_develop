@@ -32,6 +32,7 @@ import { Project, ProjectStatus, Priority, CreateProjectRequest, User } from '..
 import ProjectForm from '../components/ProjectForm';
 import { userService } from '../services/userService';
 import { formatAmountToWan } from '../utils/formatAmount';
+import { getStatusText, getStatusColor } from '../utils/statusUtils';
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -158,19 +159,7 @@ const ProjectList: React.FC = () => {
     setEditModalVisible(true);
   };
 
-  const getStatusColor = (status: ProjectStatus) => {
-    const colors = {
-      [ProjectStatus.LV2]: 'blue',
-      [ProjectStatus.LV3]: 'cyan',
-      [ProjectStatus.LV4]: 'geekblue',
-      [ProjectStatus.LV5]: 'purple',
-      [ProjectStatus.LV6]: 'magenta',
-      [ProjectStatus.LV7]: 'orange',
-      [ProjectStatus.LV8]: 'gold',
-      [ProjectStatus.LV9]: 'green',
-    };
-    return colors[status];
-  };
+
 
   const getPriorityColor = (priority: Priority) => {
     const colors = {
@@ -275,14 +264,7 @@ const ProjectList: React.FC = () => {
       width: 100,
       render: (status: ProjectStatus) => (
         <Tag color={getStatusColor(status)}>
-          {status === ProjectStatus.LV2 && 'Lv2'}
-          {status === ProjectStatus.LV3 && 'Lv3'}
-          {status === ProjectStatus.LV4 && 'Lv4'}
-          {status === ProjectStatus.LV5 && 'Lv5'}
-          {status === ProjectStatus.LV6 && 'Lv6'}
-          {status === ProjectStatus.LV7 && 'Lv7'}
-          {status === ProjectStatus.LV8 && 'Lv8'}
-          {status === ProjectStatus.LV9 && 'Lv9'}
+          {getStatusText(status)}
         </Tag>
       ),
     },
@@ -403,14 +385,14 @@ const ProjectList: React.FC = () => {
                 onChange={(value) => handleFilterChange('status', value)}
                 className="w-full"
               >
-                <Option value={ProjectStatus.LV2}>Lv2</Option>
-                <Option value={ProjectStatus.LV3}>Lv3</Option>
-                <Option value={ProjectStatus.LV4}>Lv4</Option>
-                <Option value={ProjectStatus.LV5}>Lv5</Option>
-                <Option value={ProjectStatus.LV6}>Lv6</Option>
-                <Option value={ProjectStatus.LV7}>Lv7</Option>
-                <Option value={ProjectStatus.LV8}>Lv8</Option>
-                <Option value={ProjectStatus.LV9}>Lv9</Option>
+                <Option value={ProjectStatus.LV2}>{getStatusText(ProjectStatus.LV2)}</Option>
+                <Option value={ProjectStatus.LV3}>{getStatusText(ProjectStatus.LV3)}</Option>
+                <Option value={ProjectStatus.LV4}>{getStatusText(ProjectStatus.LV4)}</Option>
+                <Option value={ProjectStatus.LV5}>{getStatusText(ProjectStatus.LV5)}</Option>
+                <Option value={ProjectStatus.LV6}>{getStatusText(ProjectStatus.LV6)}</Option>
+                <Option value={ProjectStatus.LV7}>{getStatusText(ProjectStatus.LV7)}</Option>
+                <Option value={ProjectStatus.LV8}>{getStatusText(ProjectStatus.LV8)}</Option>
+                <Option value={ProjectStatus.LV9}>{getStatusText(ProjectStatus.LV9)}</Option>
               </Select>
             </Col>
             <Col span={4}>

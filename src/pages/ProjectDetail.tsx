@@ -40,6 +40,7 @@ import { userService } from '../services/userService';
 import { Project, ProjectStatus, Priority, User } from '../types';
 import ProjectForm from '../components/ProjectForm';
 import { formatAmountToWan, formatGrossProfitRate } from '../utils/formatAmount';
+import { getStatusText, getStatusColor } from '../utils/statusUtils';
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -147,19 +148,7 @@ const ProjectDetail: React.FC = () => {
 
 
 
-  const getStatusColor = (status: ProjectStatus) => {
-    const colors = {
-      [ProjectStatus.LV2]: 'blue',
-      [ProjectStatus.LV3]: 'cyan',
-      [ProjectStatus.LV4]: 'geekblue',
-      [ProjectStatus.LV5]: 'purple',
-      [ProjectStatus.LV6]: 'magenta',
-      [ProjectStatus.LV7]: 'orange',
-      [ProjectStatus.LV8]: 'gold',
-      [ProjectStatus.LV9]: 'green',
-    };
-    return colors[status];
-  };
+
 
   const getPriorityColor = (priority: Priority) => {
     const colors = {
@@ -171,19 +160,7 @@ const ProjectDetail: React.FC = () => {
     return colors[priority];
   };
 
-  const getStatusText = (status: ProjectStatus) => {
-    const texts = {
-      [ProjectStatus.LV2]: 'Lv2',
-      [ProjectStatus.LV3]: 'Lv3',
-      [ProjectStatus.LV4]: 'Lv4',
-      [ProjectStatus.LV5]: 'Lv5',
-      [ProjectStatus.LV6]: 'Lv6',
-      [ProjectStatus.LV7]: 'Lv7',
-      [ProjectStatus.LV8]: 'Lv8',
-      [ProjectStatus.LV9]: 'Lv9',
-    };
-    return texts[status];
-  };
+
 
   const getPriorityText = (priority: Priority) => {
     const texts = {
@@ -412,6 +389,16 @@ const ProjectDetail: React.FC = () => {
               children: (
                 <div className="p-4">
                   <div className="space-y-6">
+                    {/* 项目阶段信息 */}
+                    <div className="p-4 bg-gray-50 rounded">
+                      <div className="flex items-center space-x-2">
+                        <span className="text-gray-700 font-medium">当前项目阶段：</span>
+                        <Tag color={getStatusColor(currentProject.status)} className="text-sm">
+                          {getStatusText(currentProject.status)}
+                        </Tag>
+                      </div>
+                    </div>
+                    
                     {/* 里程碑事件 */}
                     <Card title="里程碑事件" size="small">
                       <div className="p-4 bg-gray-50 rounded min-h-[100px]">
