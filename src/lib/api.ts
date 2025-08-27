@@ -61,3 +61,12 @@ export interface PaginatedResponse<T> {
     totalPages: number;
   };
 }
+
+// 项目经理移交API
+export const transferProjectManager = async (projectId: string, newProjectManagerId: string, reason?: string) => {
+  const response = await api.post(`/projects/${projectId}/transfer-manager`, {
+    newProjectManagerId,
+    reason
+  });
+  return response.data;
+};

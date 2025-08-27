@@ -15,24 +15,30 @@ export const isProjectCollaborator = (project: Project, userId: string): boolean
 
 /**
  * 获取用户在项目中的权限类型
+ * 简化逻辑：项目创建者、项目经理、管理员都享有完整权限
  */
 export const getUserProjectPermission = (project: Project, user: User): ProjectPermission => {
-  // 管理员拥有所有权限，视为项目所有者
+  // 管理员拥有所有权限
   if (user.role === 'ADMIN') {
     return ProjectPermission.OWNER;
   }
   
-  // 项目创建者
+  // 项目创建者拥有完整权限
   if (project.ownerId === user.id) {
     return ProjectPermission.OWNER;
   }
   
-  // 团队成员
+  // 项目经理拥有完整权限（包括移交后的新项目经理）
+  if (project.projectManagerId === user.id) {
+    return ProjectPermission.OWNER;
+  }
+  
+  // 团队成员只能编辑进度相关内容
   if (isProjectCollaborator(project, user.id)) {
     return ProjectPermission.COLLABORATOR;
   }
   
-  // 默认无权限（实际上不应该到达这里，因为后端已经过滤了无权限的项目）
+  // 默认只读权限
   return ProjectPermission.VIEWER;
 };
 

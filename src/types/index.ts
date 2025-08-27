@@ -220,3 +220,24 @@ export interface UserQueryParams {
   sortBy?: 'name' | 'email' | 'createdAt' | 'role';
   sortOrder?: 'asc' | 'desc';
 }
+
+// 项目经理移交相关类型
+export interface TransferProjectManagerRequest {
+  newProjectManagerId: string;
+  reason?: string; // 移交原因（可选）
+}
+
+export interface TransferProjectManagerResponse {
+  success: boolean;
+  message: string;
+  data?: {
+    project: Project;
+    transferLog: {
+      id: string;
+      fromUserId: string;
+      toUserId: string;
+      transferredAt: string;
+      reason?: string;
+    };
+  };
+}

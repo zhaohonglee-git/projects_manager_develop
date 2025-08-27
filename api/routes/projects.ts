@@ -17,7 +17,8 @@ const isProjectCollaborator = (project: any, userId: string): boolean => {
   return allTeams.some(member => member.userId === userId);
 };
 
-// 检查用户是否有项目访问权限（创建者、管理员或团队成员）
+// 检查用户是否有项目访问权限
+// 简化逻辑：管理员、项目创建者、项目经理（包括移交后的新经理）、团队成员都可以访问
 const hasProjectAccess = (project: any, user: any): boolean => {
   // 管理员可以访问所有项目
   if (user.role === 'ADMIN') {
@@ -26,6 +27,11 @@ const hasProjectAccess = (project: any, user: any): boolean => {
   
   // 项目创建者可以访问
   if (project.ownerId === user.id) {
+    return true;
+  }
+  
+  // 项目经理可以访问（包括移交后的新项目经理）
+  if (project.projectManagerId === user.id) {
     return true;
   }
   
@@ -304,7 +310,7 @@ router.post('/', authenticateToken, async (req: AuthRequest, res) => {
         endDate: endDate ? new Date(endDate) : null,
         owner: { connect: { id: req.user!.id } },
         ...(projectManagerId && { projectManager: { connect: { id: projectManagerId } } }),
-        marketStaff: marketStaff || null,
+        marketStaff: marketStaff ? { connect: { id: marketStaff } } : undefined,
       },
       include: {
         owner: {
@@ -367,8 +373,8 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
       return res.status(404).json({ error: 'Project not found' });
     }
 
-    // 检查权限：管理员可以访问所有项目，普通用户只能访问自己的项目
-    if (req.user!.role !== 'ADMIN' && existingProject.ownerId !== req.user!.id) {
+    // 检查编辑权限：管理员、项目创建者、项目经理（包括移交后的新经理）都可以编辑项目
+    if (req.user!.role !== 'ADMIN' && existingProject.ownerId !== req.user!.id && existingProject.projectManagerId !== req.user!.id) {
       return res.status(403).json({ error: 'Access denied' });
     }
 
@@ -412,7 +418,7 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
         ...(projectManagerId !== undefined && {
           projectManager: projectManagerId ? { connect: { id: projectManagerId } } : { disconnect: true }
         }),
-        marketStaff: marketStaff || null,
+        ...(marketStaff !== undefined && { marketStaff }),
         ...(category !== undefined && { category }),
         // 处理团队分工字段
         ...(firstStageTeam !== undefined && { firstStageTeam }),
@@ -509,8 +515,8 @@ router.delete('/:id', authenticateToken, async (req: AuthRequest, res) => {
       return res.status(404).json({ error: 'Project not found' });
     }
 
-    // 检查权限：管理员可以访问所有项目，普通用户只能访问自己的项目
-    if (req.user!.role !== 'ADMIN' && existingProject.ownerId !== req.user!.id) {
+    // 检查删除权限：管理员、项目创建者、项目经理（包括移交后的新经理）都可以删除项目
+    if (req.user!.role !== 'ADMIN' && existingProject.ownerId !== req.user!.id && existingProject.projectManagerId !== req.user!.id) {
       return res.status(403).json({ error: 'Access denied' });
     }
 
@@ -522,9 +528,110 @@ router.delete('/:id', authenticateToken, async (req: AuthRequest, res) => {
       success: true,
       message: 'Project deleted successfully'
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Delete project error:', error);
     res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// 项目经理移交接口
+router.post('/:id/transfer-manager', authenticateToken, async (req: AuthRequest, res) => {
+  try {
+    const { id } = req.params;
+    const { newProjectManagerId, reason } = req.body;
+
+    // 验证请求参数
+    if (!newProjectManagerId) {
+      return res.status(400).json({ error: '新项目经理ID不能为空' });
+    }
+
+    // 检查项目是否存在
+    const existingProject = await prisma.project.findUnique({
+      where: { id },
+      include: {
+        owner: {
+          select: { id: true, name: true, email: true }
+        },
+        projectManager: {
+          select: { id: true, name: true, email: true }
+        }
+      }
+    });
+
+    if (!existingProject) {
+      return res.status(404).json({ error: '项目不存在' });
+    }
+
+    // 权限检查：只有当前项目经理或管理员可以执行移交
+    const isCurrentManager = existingProject.projectManagerId === req.user!.id;
+    const isAdmin = req.user!.role === 'ADMIN';
+    const isOwner = existingProject.ownerId === req.user!.id;
+    
+    if (!isAdmin && !isCurrentManager && !isOwner) {
+      return res.status(403).json({ error: '只有项目经理、项目创建者或管理员可以执行移交操作' });
+    }
+
+    // 检查新项目经理是否存在
+    const newManager = await prisma.user.findUnique({
+      where: { id: newProjectManagerId },
+      select: { id: true, email: true, role: true, name: true }
+    });
+
+    if (!newManager) {
+      return res.status(404).json({ error: '新项目经理不存在' });
+    }
+
+    // 检查是否是移交给自己
+    if (newProjectManagerId === existingProject.projectManagerId) {
+      return res.status(400).json({ error: '不能移交给当前项目经理' });
+    }
+
+    // 执行移交操作
+    const updatedProject = await prisma.project.update({
+      where: { id },
+      data: {
+        projectManagerId: newProjectManagerId
+      },
+      include: {
+        owner: {
+          select: { id: true, name: true, email: true }
+        },
+        projectManager: {
+          select: { id: true, name: true, email: true }
+        }
+      }
+    });
+
+    // 记录移交日志（这里简化处理，实际可以创建专门的日志表）
+    console.log('项目经理移交记录:', {
+      projectId: id,
+      projectName: existingProject.name,
+      fromManagerId: existingProject.projectManagerId,
+      fromManagerName: existingProject.projectManager?.name || '无',
+      toManagerId: newProjectManagerId,
+      toManagerName: newManager.name,
+      operatorId: req.user!.id,
+      reason: reason || '无',
+      transferredAt: new Date().toISOString()
+    });
+
+    res.json({
+      success: true,
+      message: `项目经理已成功移交给 ${newManager.name}`,
+      data: {
+        project: updatedProject,
+        transferLog: {
+          id: `transfer_${Date.now()}`, // 简化的ID生成
+          fromUserId: existingProject.projectManagerId || '',
+          toUserId: newProjectManagerId,
+          transferredAt: new Date().toISOString(),
+          reason: reason || ''
+        }
+      }
+    });
+  } catch (error: any) {
+    console.error('Transfer project manager error:', error);
+    res.status(500).json({ error: '移交操作失败，请稍后重试' });
   }
 });
 

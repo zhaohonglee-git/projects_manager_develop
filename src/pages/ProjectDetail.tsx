@@ -32,16 +32,18 @@ import {
   UserOutlined,
   CalendarOutlined,
   FlagOutlined,
+  SwapOutlined,
 } from '@ant-design/icons';
 import { useParams, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { useProjectStore } from '../store/projectStore';
 import { useAuthStore } from '../store/authStore';
 import { userService } from '../services/userService';
-import { Project, ProjectStatus, Priority, User, ProjectCategory } from '../types';
+import { Project, ProjectStatus, Priority, User, ProjectCategory, TransferProjectManagerRequest } from '../types';
 import ProjectForm from '../components/ProjectForm';
 import { formatAmountToWan, formatGrossProfitRate } from '../utils/formatAmount';
 import { getStatusText, getStatusColor } from '../utils/statusUtils';
+import { transferProjectManager } from '../lib/api';
 
 // 获取分类颜色
 const getCategoryColor = (category: ProjectCategory) => {
@@ -101,7 +103,10 @@ const ProjectDetail: React.FC = () => {
   const projectAccess = currentProject && user ? getProjectAccess(currentProject, user) : null;
 
   const [editModalVisible, setEditModalVisible] = useState(false);
+  const [transferModalVisible, setTransferModalVisible] = useState(false);
+  const [transferLoading, setTransferLoading] = useState(false);
   const [form] = Form.useForm();
+  const [transferForm] = Form.useForm();
 
   const loadUsers = async () => {
     try {
@@ -124,7 +129,7 @@ const ProjectDetail: React.FC = () => {
     return () => {
       clearCurrentProject();
     };
-  }, [id, fetchProject]);
+  }, [id]); // 移除fetchProject依赖，避免无限循环
 
   // 根据用户ID获取用户名字的辅助函数
   const getUserNameById = (userId: string) => {
@@ -143,6 +148,47 @@ const ProjectDetail: React.FC = () => {
     } catch (error: any) {
       message.error(error.message);
     }
+  };
+
+  // 处理项目经理移交
+  const handleTransferManager = async (values: TransferProjectManagerRequest) => {
+    if (!currentProject) return;
+
+    try {
+      setTransferLoading(true);
+      await transferProjectManager(currentProject.id, values.newProjectManagerId, values.reason);
+      message.success('项目经理移交成功！');
+      setTransferModalVisible(false);
+      transferForm.resetFields();
+      // 重新获取项目信息以更新项目经理
+      await fetchProject(currentProject.id);
+    } catch (error: any) {
+      message.error(error.response?.data?.message || '移交失败，请重试');
+    } finally {
+      setTransferLoading(false);
+    }
+  };
+
+  // 检查是否可以移交项目经理
+  const canTransferManager = () => {
+    if (!currentProject || !user) return false;
+    
+    // 管理员可以移交任何项目
+    if (user.role === 'ADMIN') return true;
+    
+    // 当前项目经理可以移交
+    if (currentProject.projectManagerId === user.id) return true;
+    
+    // 项目创建者可以移交
+    if (currentProject.ownerId === user.id) return true;
+    
+    return false;
+  };
+
+  // 打开移交模态框
+  const openTransferModal = () => {
+    setTransferModalVisible(true);
+    transferForm.resetFields();
   };
 
 
@@ -281,6 +327,13 @@ const ProjectDetail: React.FC = () => {
                   icon={<EditOutlined />}
                   onClick={openEditModal}
                 >编辑项目</Button>
+              )}
+
+              {canTransferManager() && (
+                <Button
+                  icon={<SwapOutlined />}
+                  onClick={openTransferModal}
+                >移交项目经理</Button>
               )}
 
               {projectAccess?.canDelete && (
@@ -571,7 +624,87 @@ const ProjectDetail: React.FC = () => {
           )}
       </Modal>
 
+      {/* 移交项目经理模态框 */}
+      <Modal
+        title="移交项目经理"
+        open={transferModalVisible}
+        onCancel={() => setTransferModalVisible(false)}
+        footer={null}
+        width={600}
+      >
+        <Form
+          form={transferForm}
+          layout="vertical"
+          onFinish={handleTransferManager}
+        >
+          <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded">
+            <p className="text-yellow-800 mb-2">
+              <strong>当前项目经理：</strong>{currentProject?.projectManager?.name || '未指定'}
+            </p>
+            <p className="text-yellow-700 text-sm">
+              移交后，新的项目经理将获得该项目的完整管理权限，原项目经理将失去管理权限。
+            </p>
+          </div>
 
+          <Form.Item
+            name="newProjectManagerId"
+            label="新项目经理"
+            rules={[
+              { required: true, message: '请选择新的项目经理' },
+              {
+                validator: (_, value) => {
+                  if (value === currentProject?.projectManagerId) {
+                    return Promise.reject(new Error('不能移交给当前项目经理'));
+                  }
+                  return Promise.resolve();
+                }
+              }
+            ]}
+          >
+            <Select
+              placeholder="请选择新的项目经理"
+              loading={loadingUsers}
+              showSearch
+              filterOption={(input, option) =>
+                String(option?.children || '').toLowerCase().includes(input.toLowerCase())
+              }
+            >
+              {users.map(user => (
+                <Option key={user.id} value={user.id}>
+                  {user.name} ({user.email})
+                </Option>
+              ))}
+            </Select>
+          </Form.Item>
+
+          <Form.Item
+            name="reason"
+            label="移交原因（可选）"
+          >
+            <TextArea
+              rows={3}
+              placeholder="请输入移交原因，如：工作调整、项目重组等"
+              maxLength={500}
+            />
+          </Form.Item>
+
+          <Form.Item className="mb-0 text-right">
+            <Space>
+              <Button onClick={() => setTransferModalVisible(false)}>
+                取消
+              </Button>
+              <Button
+                type="primary"
+                htmlType="submit"
+                loading={transferLoading}
+                danger
+              >
+                确认移交
+              </Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </Modal>
     </div>
   );
 };
