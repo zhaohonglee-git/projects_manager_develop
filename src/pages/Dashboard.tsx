@@ -180,7 +180,7 @@ const Dashboard: React.FC = () => {
         <Col span={6}>
           <Card>
             <Statistic
-              title="本年度我支持的项目合同累计金额（万元）"
+              title={user?.role === 'ADMIN' ? "本年度团队合同累计金额（万元）" : "本年度我支持的项目合同累计金额（万元）"}
               value={stats?.totalContractAmount || 0}
               prefix={<PauseCircleOutlined />}
               valueStyle={{ color: '#f5222d' }}

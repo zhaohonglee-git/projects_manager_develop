@@ -1,9 +1,36 @@
 import express from 'express';
 import { PrismaClient } from '@prisma/client';
 import { authenticateToken, AuthRequest } from '../middleware/auth';
+import bcrypt from 'bcryptjs';
+import { z } from 'zod';
 
 const router = express.Router();
 const prisma = new PrismaClient();
+
+// 验证schemas
+const createUserSchema = z.object({
+  email: z.string().email('Invalid email format'),
+  username: z.string().min(3, 'Username must be at least 3 characters'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
+  name: z.string().min(1, 'Name is required'),
+  role: z.enum(['ADMIN', 'USER']).default('USER'),
+});
+
+const updateUserSchema = z.object({
+  email: z.string().email('Invalid email format').optional(),
+  username: z.string().min(3, 'Username must be at least 3 characters').optional(),
+  name: z.string().min(1, 'Name is required').optional(),
+  role: z.enum(['ADMIN', 'USER']).optional(),
+  password: z.string().min(6, 'Password must be at least 6 characters').optional(),
+});
+
+// 检查管理员权限的中间件
+const requireAdmin = (req: AuthRequest, res: express.Response, next: express.NextFunction) => {
+  if (!req.user || req.user.role !== 'ADMIN') {
+    return res.status(403).json({ error: 'Admin access required' });
+  }
+  next();
+};
 
 // 获取所有用户列表
 router.get('/', authenticateToken, async (req, res) => {
@@ -12,7 +39,9 @@ router.get('/', authenticateToken, async (req, res) => {
       select: {
         id: true,
         email: true,
+        username: true,
         name: true,
+        role: true,
         createdAt: true,
         updatedAt: true,
       },
@@ -24,6 +53,214 @@ router.get('/', authenticateToken, async (req, res) => {
     res.json(users);
   } catch (error) {
     console.error('Error fetching users:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// 创建新用户 (仅管理员)
+router.post('/', authenticateToken, requireAdmin, async (req: AuthRequest, res) => {
+  try {
+    const validatedData = createUserSchema.parse(req.body);
+    const { email, username, password, name, role } = validatedData;
+
+    // 检查用户是否已存在
+    const existingUser = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { email },
+          { username }
+        ]
+      }
+    });
+
+    if (existingUser) {
+      return res.status(400).json({ 
+        success: false,
+        error: existingUser.email === email ? 'Email already exists' : 'Username already exists' 
+      });
+    }
+
+    // 加密密码
+    const hashedPassword = await bcrypt.hash(password, 12);
+
+    // 创建用户
+    const user = await prisma.user.create({
+      data: {
+        email,
+        username,
+        password: hashedPassword,
+        name,
+        role,
+      },
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        name: true,
+        role: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    res.status(201).json({
+      success: true,
+      data: user,
+      message: 'User created successfully'
+    });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({
+        success: false,
+        error: 'Validation failed',
+        details: error.issues
+      });
+    }
+    console.error('Error creating user:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// 更新用户信息 (仅管理员)
+router.put('/:id', authenticateToken, requireAdmin, async (req: AuthRequest, res) => {
+  try {
+    const { id } = req.params;
+    const validatedData = updateUserSchema.parse(req.body);
+    const { email, username, name, role, password } = validatedData;
+
+    // 检查用户是否存在
+    const existingUser = await prisma.user.findUnique({
+      where: { id }
+    });
+
+    if (!existingUser) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'User not found' 
+      });
+    }
+
+    // 检查邮箱和用户名是否被其他用户使用
+    if (email || username) {
+      const conflictUser = await prisma.user.findFirst({
+        where: {
+          AND: [
+            { id: { not: id } },
+            {
+              OR: [
+                ...(email ? [{ email }] : []),
+                ...(username ? [{ username }] : [])
+              ]
+            }
+          ]
+        }
+      });
+
+      if (conflictUser) {
+        return res.status(400).json({ 
+          success: false,
+          error: conflictUser.email === email ? 'Email already exists' : 'Username already exists' 
+        });
+      }
+    }
+
+    // 准备更新数据
+    const updateData: any = {};
+    if (email) updateData.email = email;
+    if (username) updateData.username = username;
+    if (name) updateData.name = name;
+    if (role) updateData.role = role;
+    if (password) {
+      updateData.password = await bcrypt.hash(password, 12);
+    }
+
+    // 更新用户
+    const updatedUser = await prisma.user.update({
+      where: { id },
+      data: updateData,
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        name: true,
+        role: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    res.json({
+      success: true,
+      data: updatedUser,
+      message: 'User updated successfully'
+    });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({
+        success: false,
+        error: 'Validation failed',
+        details: error.issues
+      });
+    }
+    console.error('Error updating user:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// 删除用户 (仅管理员)
+router.delete('/:id', authenticateToken, requireAdmin, async (req: AuthRequest, res) => {
+  try {
+    const { id } = req.params;
+    const currentUser = req.user!;
+
+    // 防止管理员删除自己
+    if (id === currentUser.id) {
+      return res.status(400).json({ 
+        success: false,
+        error: 'Cannot delete your own account' 
+      });
+    }
+
+    // 检查用户是否存在
+    const existingUser = await prisma.user.findUnique({
+      where: { id }
+    });
+
+    if (!existingUser) {
+      return res.status(404).json({ 
+        success: false,
+        error: 'User not found' 
+      });
+    }
+
+    // 检查用户是否有关联的项目
+    const userProjects = await prisma.project.findFirst({
+      where: {
+        OR: [
+          { ownerId: id },
+          { projectManagerId: id }
+        ]
+      }
+    });
+
+    if (userProjects) {
+      return res.status(400).json({ 
+        success: false,
+        error: 'Cannot delete user with associated projects. Please transfer or delete projects first.' 
+      });
+    }
+
+    // 删除用户
+    await prisma.user.delete({
+      where: { id }
+    });
+
+    res.json({
+      success: true,
+      message: 'User deleted successfully'
+    });
+  } catch (error) {
+    console.error('Error deleting user:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -196,16 +433,23 @@ router.get('/stats/overview', authenticateToken, async (req: AuthRequest, res) =
     // 按项目分类分组统计
     const projectsByCategory: Record<string, number> = {};
     currentYearProjects.forEach(project => {
-      const category = project.category;
+      const category = project.category as string;
       projectsByCategory[category] = (projectsByCategory[category] || 0) + 1;
     });
 
-    // 计算当前用户作为项目经理的项目合同金额累计值
-    // 只计算本年度有合同金额且项目更新时间在本年度内的项目
+    // 计算合同金额累计值
+    // 管理员：计算所有团队成员的项目合同金额累加
+    // 普通用户：只计算当前用户作为项目经理的项目合同金额
     const totalContractAmount = allProjects
       .filter(project => {
-        // 必须是当前用户作为项目经理
-        if (project.projectManagerId !== user.id) return false;
+        // 如果是管理员，计算所有有项目经理的项目
+        if (user.role === 'ADMIN') {
+          // 必须有项目经理
+          if (!project.projectManagerId) return false;
+        } else {
+          // 普通用户：必须是当前用户作为项目经理
+          if (project.projectManagerId !== user.id) return false;
+        }
         // 必须有合同金额
         if (!project.contractAmount || project.contractAmount <= 0) return false;
         // 项目更新时间必须在本年度内（表示合同金额是本年度确定的）
