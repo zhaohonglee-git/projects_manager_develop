@@ -208,13 +208,13 @@ router.get('/', authenticateToken, async (req: AuthRequest, res) => {
     const projects = allProjects.slice(skip, skip + limitNum);
 
     // 添加调试信息
-    console.log('后端返回的项目数据示例:', projects[0] ? {
-      id: projects[0].id,
-      name: projects[0].name,
-      firstStageTeam: projects[0].firstStageTeam,
-      secondStageTeam: projects[0].secondStageTeam,
-      thirdStageTeam: projects[0].thirdStageTeam
-    } : '无项目数据');
+    // console.log('后端返回的项目数据示例:', projects[0] ? {
+    //   id: projects[0].id,
+    //   name: projects[0].name,
+    //   firstStageTeam: projects[0].firstStageTeam,
+    //   secondStageTeam: projects[0].secondStageTeam,
+    //   thirdStageTeam: projects[0].thirdStageTeam
+    // } : '无项目数据');
 
     res.json({
       success: true,
