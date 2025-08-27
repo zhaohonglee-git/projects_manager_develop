@@ -12,6 +12,7 @@ import ProjectProgressReport from './pages/ProjectProgressReport';
 import Profile from './pages/Profile';
 import DebugData from './pages/DebugData';
 import UserManagement from './pages/UserManagement';
+import DataImport from './pages/DataImport';
 import './App.css';
 
 // 受保护的路由组件
@@ -62,6 +63,7 @@ function App() {
                     <Route path="/projects/:id/progress-report" element={<ProjectProgressReport />} />
                     <Route path="/profile" element={<Profile />} />
                     <Route path="/admin/users" element={<UserManagement />} />
+                    <Route path="/admin/import" element={<DataImport />} />
                     <Route path="/debug" element={<DebugData />} />
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>

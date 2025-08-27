@@ -16,6 +16,7 @@ import {
   LogoutOutlined,
   SettingOutlined,
   DashboardOutlined,
+  ImportOutlined,
 } from '@ant-design/icons';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
@@ -87,6 +88,12 @@ const AppLayout: React.FC<LayoutProps> = ({ children }) => {
             label: '用户管理',
             onClick: () => navigate('/admin/users'),
           },
+          // {
+          //   key: '/admin/import',
+          //   label: '数据导入',
+          //   icon: <ImportOutlined />,
+          //   onClick: () => navigate('/admin/import'),
+          // },
         ],
       },
     ] : []),
