@@ -123,7 +123,7 @@ monitor_services() {
         # Docker Compose 服务状态
         echo "=== 应用服务状态 ==="
         if [[ -f docker-compose.prod.yml ]]; then
-            docker-compose -f docker-compose.prod.yml ps
+            docker compose -f docker-compose.prod.yml ps
         else
             echo "Docker Compose 配置文件不存在"
         fi
@@ -173,7 +173,7 @@ monitor_health() {
         
         echo
         echo "=== 数据库连接检查 ==="
-        if docker-compose -f docker-compose.prod.yml exec -T postgres pg_isready -U postgres &> /dev/null; then
+        if docker compose -f docker-compose.prod.yml exec -T postgres pg_isready -U postgres &> /dev/null; then
             echo "✓ PostgreSQL 数据库连接正常"
         else
             echo "✗ PostgreSQL 数据库连接失败"
@@ -181,7 +181,7 @@ monitor_health() {
         
         echo
         echo "=== Redis 连接检查 ==="
-        if docker-compose -f docker-compose.prod.yml exec -T redis redis-cli ping &> /dev/null; then
+        if docker compose -f docker-compose.prod.yml exec -T redis redis-cli ping &> /dev/null; then
             echo "✓ Redis 连接正常"
         else
             echo "✗ Redis 连接失败"

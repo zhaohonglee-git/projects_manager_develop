@@ -16,7 +16,7 @@ async function checkDatabase() {
     const projects = await prisma.project.findMany();
     console.log('\n项目列表:');
     projects.forEach(p => {
-      console.log(`- ${p.name} (ownerId: ${p.ownerId})`);
+      console.log(`- ${p.name} (ID: ${p.id}, ownerId: ${p.ownerId})`);
     });
     
     // 检查管理员用户

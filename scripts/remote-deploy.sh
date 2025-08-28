@@ -128,12 +128,13 @@ install_remote_dependencies() {
             systemctl enable docker
         fi
         
-        # 安装 Docker Compose
-        if ! command -v docker-compose &> /dev/null; then
-            DOCKER_COMPOSE_VERSION="2.24.0"
-            curl -L "https://github.com/docker/compose/releases/download/v${DOCKER_COMPOSE_VERSION}/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-            chmod +x /usr/local/bin/docker-compose
-            ln -sf /usr/local/bin/docker-compose /usr/bin/docker-compose
+        # 检查 Docker Compose
+        if ! docker compose version &> /dev/null; then
+            echo "Docker Compose 插件未找到"
+            echo "在 CentOS Stream 9 上，通常使用: dnf install docker-compose-plugin"
+            echo "或者 Docker Compose 已经包含在 Docker 安装中"
+        else
+            echo "Docker Compose 已可用"
         fi
 EOF
     
@@ -269,8 +270,8 @@ deploy_remote_app() {
         cd $REMOTE_PATH
         
         # 构建并启动服务
-        docker-compose -f docker-compose.prod.yml down || true
-        docker-compose -f docker-compose.prod.yml up -d --build
+        docker compose -f docker-compose.prod.yml down || true
+        docker compose -f docker-compose.prod.yml up -d --build
 EOF
     
     log_success "应用部署完成"
@@ -293,7 +294,7 @@ wait_for_remote_services() {
         if [[ $i -eq 30 ]]; then
             log_error "远程应用启动超时"
             log_info "请检查远程服务器日志:"
-            echo "  ssh $REMOTE_USER@$REMOTE_HOST 'cd $REMOTE_PATH && docker-compose -f docker-compose.prod.yml logs'"
+            echo "  ssh $REMOTE_USER@$REMOTE_HOST 'cd $REMOTE_PATH && docker compose -f docker-compose.prod.yml logs'"
             exit 1
         fi
         
@@ -316,10 +317,10 @@ show_deployment_info() {
     echo "备份目录: $REMOTE_PATH/backups"
     echo
     echo "=== 远程管理命令 ==="
-    echo "查看服务状态: ssh $REMOTE_USER@$REMOTE_HOST 'cd $REMOTE_PATH && docker-compose -f docker-compose.prod.yml ps'"
-    echo "查看日志: ssh $REMOTE_USER@$REMOTE_HOST 'cd $REMOTE_PATH && docker-compose -f docker-compose.prod.yml logs -f'"
-    echo "重启服务: ssh $REMOTE_USER@$REMOTE_HOST 'cd $REMOTE_PATH && docker-compose -f docker-compose.prod.yml restart'"
-    echo "停止服务: ssh $REMOTE_USER@$REMOTE_HOST 'cd $REMOTE_PATH && docker-compose -f docker-compose.prod.yml down'"
+    echo "查看服务状态: ssh $REMOTE_USER@$REMOTE_HOST 'cd $REMOTE_PATH && docker compose -f docker-compose.prod.yml ps'"
+    echo "查看日志: ssh $REMOTE_USER@$REMOTE_HOST 'cd $REMOTE_PATH && docker compose -f docker-compose.prod.yml logs -f'"
+    echo "重启服务: ssh $REMOTE_USER@$REMOTE_HOST 'cd $REMOTE_PATH && docker compose -f docker-compose.prod.yml restart'"
+    echo "停止服务: ssh $REMOTE_USER@$REMOTE_HOST 'cd $REMOTE_PATH && docker compose -f docker-compose.prod.yml down'"
     echo
     echo "=== 本地管理脚本 ==="
     echo "查看远程日志: ./scripts/remote-logs.sh"

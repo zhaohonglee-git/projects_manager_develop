@@ -13,7 +13,8 @@ COPY public/ ./public/
 COPY src/ ./src/
 
 # 安装依赖并构建前端
-RUN npm ci
+RUN npm config set registry https://registry.npmjs.org
+RUN npm install --production=false
 RUN npm run build
 
 # 第二阶段：构建后端
@@ -28,10 +29,14 @@ COPY api/ ./api/
 COPY prisma/ ./prisma/
 
 # 安装依赖
-RUN npm ci
+RUN npm config set registry https://registry.npmmirror.com
+RUN npm ci --prefer-offline --no-audit
 
 # 生成 Prisma 客户端
 RUN npx prisma generate
+
+# 编译 TypeScript
+RUN npx tsc -p tsconfig.server.json
 
 # 第三阶段：生产环境
 FROM node:20-alpine AS production
@@ -49,13 +54,13 @@ RUN adduser -S nextjs -u 1001
 
 # 复制package.json和依赖
 COPY package*.json ./
-RUN npm ci --only=production && npm cache clean --force
+RUN npm config set registry https://registry.npmmirror.com && npm ci --omit=dev --prefer-offline --no-audit && npm cache clean --force
 
 # 复制构建好的前端文件
 COPY --from=frontend-builder /app/dist ./dist
 
 # 复制后端文件
-COPY --from=backend-builder /app/api ./api
+COPY --from=backend-builder /app/dist ./dist
 COPY --from=backend-builder /app/prisma ./prisma
 COPY --from=backend-builder /app/node_modules/.prisma ./node_modules/.prisma
 
@@ -78,4 +83,4 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
 ENTRYPOINT ["dumb-init", "--"]
 
 # 启动应用
-CMD ["./scripts/start.sh"]
+CMD ["/app/scripts/start.sh"]

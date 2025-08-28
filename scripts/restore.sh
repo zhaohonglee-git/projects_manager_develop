@@ -179,7 +179,7 @@ restore_database() {
     # 停止应用服务
     log "停止应用服务..."
     cd "$PROJECT_DIR"
-    docker-compose -f docker-compose.prod.yml stop app || true
+    docker compose -f docker-compose.prod.yml stop app || true
     
     # 等待连接关闭
     sleep 5
@@ -210,7 +210,7 @@ restore_database() {
     
     # 重启应用服务
     log "重启应用服务..."
-    docker-compose -f docker-compose.prod.yml start app
+    docker compose -f docker-compose.prod.yml start app
     
     return 0
 }

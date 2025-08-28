@@ -1,0 +1,204 @@
+# AlertManager 配置文件
+# 项目管理系统告警管理配置
+
+global:
+  # SMTP 配置 (邮件通知)
+  smtp_smarthost: 'smtp.gmail.com:587'
+  smtp_from: 'alerts@example.com'
+  smtp_auth_username: 'alerts@example.com'
+  smtp_auth_password: '${SMTP_PASSWORD}'
+  smtp_require_tls: true
+
+# 告警路由配置
+route:
+  group_by: ['alertname', 'cluster', 'service']
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 1h
+  receiver: 'default'
+  routes:
+    # 严重告警立即通知
+    - match:
+        severity: critical
+      receiver: 'critical-alerts'
+      group_wait: 0s
+      repeat_interval: 5m
+    
+    # 系统告警
+    - match:
+        service: system
+      receiver: 'system-alerts'
+    
+    # 应用程序告警
+    - match:
+        service: application
+      receiver: 'app-alerts'
+    
+    # 数据库告警
+    - match:
+        service: database
+      receiver: 'db-alerts'
+    
+    # SSL 证书告警
+    - match:
+        service: ssl
+      receiver: 'ssl-alerts'
+    
+    # 备份告警
+    - match:
+        service: backup
+      receiver: 'backup-alerts'
+
+# 告警抑制规则
+inhibit_rules:
+  # 如果整个实例宕机，抑制该实例的其他告警
+  - source_match:
+      alertname: 'InstanceDown'
+    target_match_re:
+      instance: '.*'
+    equal: ['instance']
+  
+  # 如果应用程序宕机，抑制 HTTP 相关告警
+  - source_match:
+      alertname: 'ApplicationDown'
+    target_match:
+      service: 'application'
+    equal: ['instance']
+
+# 接收器配置
+receivers:
+  # 默认接收器
+  - name: 'default'
+    email_configs:
+      - to: 'admin@example.com'
+        subject: '[项目管理系统] 监控告警'
+        body: |
+          告警详情:
+          
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          告警描述: {{ .Annotations.description }}
+          告警级别: {{ .Labels.severity }}
+          服务名称: {{ .Labels.service }}
+          实例地址: {{ .Labels.instance }}
+          开始时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          
+          {{ end }}
+    
+    # Webhook 通知 (可选)
+    webhook_configs:
+      - url: 'http://localhost:3000/api/webhooks/alerts'
+        send_resolved: true
+        http_config:
+          basic_auth:
+            username: 'webhook_user'
+            password: '${WEBHOOK_PASSWORD}'
+
+  # 严重告警接收器
+  - name: 'critical-alerts'
+    email_configs:
+      - to: 'admin@example.com,ops@example.com'
+        subject: '[紧急] 项目管理系统严重告警'
+        body: |
+          🚨 严重告警 🚨
+          
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          告警描述: {{ .Annotations.description }}
+          服务名称: {{ .Labels.service }}
+          实例地址: {{ .Labels.instance }}
+          开始时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          
+          请立即处理！
+          {{ end }}
+    
+    # Slack 通知 (可选)
+    slack_configs:
+      - api_url: '${SLACK_WEBHOOK_URL}'
+        channel: '#alerts'
+        title: '🚨 项目管理系统严重告警'
+        text: |
+          {{ range .Alerts }}
+          *告警*: {{ .Annotations.summary }}
+          *描述*: {{ .Annotations.description }}
+          *服务*: {{ .Labels.service }}
+          *实例*: {{ .Labels.instance }}
+          {{ end }}
+        send_resolved: true
+
+  # 系统告警接收器
+  - name: 'system-alerts'
+    email_configs:
+      - to: 'sysadmin@example.com'
+        subject: '[系统] 项目管理系统告警'
+        body: |
+          系统监控告警:
+          
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          告警描述: {{ .Annotations.description }}
+          实例地址: {{ .Labels.instance }}
+          开始时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ end }}
+
+  # 应用程序告警接收器
+  - name: 'app-alerts'
+    email_configs:
+      - to: 'dev@example.com'
+        subject: '[应用] 项目管理系统告警'
+        body: |
+          应用程序监控告警:
+          
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          告警描述: {{ .Annotations.description }}
+          实例地址: {{ .Labels.instance }}
+          开始时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ end }}
+
+  # 数据库告警接收器
+  - name: 'db-alerts'
+    email_configs:
+      - to: 'dba@example.com'
+        subject: '[数据库] 项目管理系统告警'
+        body: |
+          数据库监控告警:
+          
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          告警描述: {{ .Annotations.description }}
+          实例地址: {{ .Labels.instance }}
+          开始时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ end }}
+
+  # SSL 证书告警接收器
+  - name: 'ssl-alerts'
+    email_configs:
+      - to: 'security@example.com'
+        subject: '[SSL] 项目管理系统证书告警'
+        body: |
+          SSL 证书监控告警:
+          
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          告警描述: {{ .Annotations.description }}
+          开始时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ end }}
+
+  # 备份告警接收器
+  - name: 'backup-alerts'
+    email_configs:
+      - to: 'backup@example.com'
+        subject: '[备份] 项目管理系统备份告警'
+        body: |
+          备份系统监控告警:
+          
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          告警描述: {{ .Annotations.description }}
+          开始时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ end }}
+
+# 模板配置
+templates:
+  - '/etc/alertmanager/templates/*.tmpl'

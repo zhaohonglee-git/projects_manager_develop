@@ -98,7 +98,7 @@ chmod +x scripts/remote-deploy.sh
 4. **重启服务**
    ```bash
    cd /opt/projects-manager
-   docker-compose -f docker-compose.prod.yml restart
+   docker compose -f docker-compose.prod.yml restart
    ```
 
 ### 方式二：手动部署
@@ -126,9 +126,10 @@ sudo systemctl enable docker
 sudo usermod -aG docker $USER
 
 # 安装 Docker Compose
-sudo curl -L "https://github.com/docker/compose/releases/download/v2.24.0/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-sudo chmod +x /usr/local/bin/docker-compose
-sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
+# CentOS Stream 9 使用 docker compose plugin
+sudo dnf install docker-compose-plugin
+# 验证安装
+docker compose version
 ```
 
 #### 2. 配置防火墙
@@ -213,13 +214,13 @@ SSL_EMAIL=your-email@example.com
 
 ```bash
 # 构建并启动服务
-docker-compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml up -d --build
 
 # 查看服务状态
-docker-compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml ps
 
 # 查看日志
-docker-compose -f docker-compose.prod.yml logs -f
+docker compose -f docker-compose.prod.yml logs -f
 ```
 
 ## SSL 证书配置
@@ -235,7 +236,7 @@ docker-compose -f docker-compose.prod.yml logs -f
 2. **获取证书**
    ```bash
    # 停止 Nginx
-   docker-compose -f docker-compose.prod.yml stop nginx
+   docker compose -f docker-compose.prod.yml stop nginx
    
    # 获取证书
    sudo certbot certonly --standalone -d your-domain.com -d www.your-domain.com
@@ -257,13 +258,13 @@ docker-compose -f docker-compose.prod.yml logs -f
 
 4. **重启服务**
    ```bash
-   docker-compose -f docker-compose.prod.yml restart nginx
+   docker compose -f docker-compose.prod.yml restart nginx
    ```
 
 5. **设置自动续期**
    ```bash
    # 添加到 crontab
-   echo "0 12 * * * /usr/bin/certbot renew --quiet && docker-compose -f /opt/projects-manager/docker-compose.prod.yml restart nginx" | sudo crontab -
+   echo "0 12 * * * /usr/bin/certbot renew --quiet && docker compose -f /opt/projects-manager/docker-compose.prod.yml restart nginx" | sudo crontab -
    ```
 
 ## 域名配置
@@ -315,35 +316,35 @@ echo "0 2 * * * /opt/projects-manager/scripts/backup.sh" | crontab -
 
 #### 查看服务状态
 ```bash
-docker-compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml ps
 ```
 
 #### 查看日志
 ```bash
 # 查看所有服务日志
-docker-compose -f docker-compose.prod.yml logs -f
+docker compose -f docker-compose.prod.yml logs -f
 
 # 查看特定服务日志
-docker-compose -f docker-compose.prod.yml logs -f app
+docker compose -f docker-compose.prod.yml logs -f app
 ```
 
 #### 重启服务
 ```bash
 # 重启所有服务
-docker-compose -f docker-compose.prod.yml restart
+docker compose -f docker-compose.prod.yml restart
 
 # 重启特定服务
-docker-compose -f docker-compose.prod.yml restart app
+docker compose -f docker-compose.prod.yml restart app
 ```
 
 #### 停止服务
 ```bash
-docker-compose -f docker-compose.prod.yml down
+docker compose -f docker-compose.prod.yml down
 ```
 
 #### 启动服务
 ```bash
-docker-compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml up -d
 ```
 
 #### 更新应用
@@ -352,7 +353,7 @@ docker-compose -f docker-compose.prod.yml up -d
 git pull
 
 # 重新构建并启动
-docker-compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml up -d --build
 ```
 
 #### 系统维护
@@ -422,10 +423,10 @@ docker system prune -a
 ssh root@172.16.161.250
 
 # 查看远程服务状态
-ssh root@172.16.161.250 'cd /opt/projects-manager && docker-compose -f docker-compose.prod.yml ps'
+ssh root@172.16.161.250 'cd /opt/projects-manager && docker compose -f docker-compose.prod.yml ps'
 
 # 查看远程日志
-ssh root@172.16.161.250 'cd /opt/projects-manager && docker-compose -f docker-compose.prod.yml logs -f'
+ssh root@172.16.161.250 'cd /opt/projects-manager && docker compose -f docker-compose.prod.yml logs -f'
 ```
 
 ## 监控和维护
@@ -472,7 +473,7 @@ ssh root@172.16.161.250 'cd /opt/projects-manager && docker-compose -f docker-co
 1. **服务无法启动**
    ```bash
    # 检查日志
-   docker-compose -f docker-compose.prod.yml logs
+   docker compose -f docker-compose.prod.yml logs
    
    # 检查端口占用
    netstat -tlnp | grep :3000
@@ -484,10 +485,10 @@ ssh root@172.16.161.250 'cd /opt/projects-manager && docker-compose -f docker-co
 2. **数据库连接失败**
    ```bash
    # 检查数据库状态
-   docker-compose -f docker-compose.prod.yml exec postgres pg_isready
+   docker compose -f docker-compose.prod.yml exec postgres pg_isready
    
    # 检查环境变量
-   docker-compose -f docker-compose.prod.yml config
+   docker compose -f docker-compose.prod.yml config
    ```
 
 3. **SSL 证书问题**
@@ -504,13 +505,13 @@ ssh root@172.16.161.250 'cd /opt/projects-manager && docker-compose -f docker-co
 1. **从备份恢复数据库**
    ```bash
    # 停止应用
-   docker-compose -f docker-compose.prod.yml stop app
+   docker compose -f docker-compose.prod.yml stop app
    
    # 恢复数据库
    docker exec -i projects_manager_db psql -U postgres projects_manager < backup_file.sql
    
    # 重启应用
-   docker-compose -f docker-compose.prod.yml start app
+   docker compose -f docker-compose.prod.yml start app
    ```
 
 2. **回滚到上一个版本**
@@ -519,8 +520,8 @@ ssh root@172.16.161.250 'cd /opt/projects-manager && docker-compose -f docker-co
    docker pull your-registry/projects-manager:previous-tag
    
    # 更新 docker-compose.yml 中的镜像标签
-   # 重启服务
-   docker-compose -f docker-compose.prod.yml up -d
+# 然后重新部署
+docker compose -f docker-compose.prod.yml up -d
    ```
 
 ## 安全建议

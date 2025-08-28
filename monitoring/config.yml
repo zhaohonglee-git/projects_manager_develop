@@ -1,0 +1,81 @@
+# 项目管理系统监控配置
+# 生产环境监控设置
+
+# 基础配置
+monitoring:
+  enabled: true
+  interval: 60  # 监控间隔（秒）
+  log_level: info
+  
+# 阈值配置
+thresholds:
+  cpu_usage: 80          # CPU使用率阈值 (%)
+  memory_usage: 85       # 内存使用率阈值 (%)
+  disk_usage: 90         # 磁盘使用率阈值 (%)
+  load_average: 4.0      # 系统负载阈值
+  response_time: 5       # 响应时间阈值 (秒)
+  log_file_size: 100     # 日志文件大小阈值 (MB)
+
+# 服务监控
+services:
+  - name: "app"
+    type: "docker"
+    container_name: "projects-manager-app"
+    health_check: "http://localhost:3000/api/health"
+    
+  - name: "database"
+    type: "docker"
+    container_name: "projects-manager-db"
+    health_check: "pg_isready"
+    
+  - name: "nginx"
+    type: "docker"
+    container_name: "projects-manager-nginx"
+    health_check: "http://localhost:80/health"
+
+# 告警配置
+alerts:
+  enabled: true
+  channels:
+    - type: "log"
+      level: "error"
+      
+    - type: "email"
+      enabled: false
+      smtp_server: "smtp.example.com"
+      smtp_port: 587
+      username: "alerts@example.com"
+      password: "${SMTP_PASSWORD}"
+      recipients:
+        - "admin@example.com"
+        
+    - type: "webhook"
+      enabled: false
+      url: "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"
+      
+# 备份监控
+backup:
+  enabled: true
+  max_age_days: 1        # 备份文件最大年龄（天）
+  backup_directory: "/opt/projects-manager/backups"
+  
+# SSL证书监控
+ssl:
+  enabled: true
+  certificate_path: "/opt/projects-manager/ssl/fullchain.pem"
+  warning_days: 30       # 证书过期前多少天开始警告
+  critical_days: 7       # 证书过期前多少天发出严重警告
+  
+# 日志配置
+logging:
+  directory: "/opt/projects-manager/logs"
+  retention_days: 30     # 日志保留天数
+  max_size_mb: 100       # 单个日志文件最大大小
+  
+# 报告配置
+reports:
+  enabled: true
+  daily_report: true
+  weekly_report: true
+  monthly_report: true
+  report_directory: "/opt/projects-manager/logs/reports"

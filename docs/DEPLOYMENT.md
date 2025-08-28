@@ -352,17 +352,17 @@ volumes:
 #### 3. 部署命令
 ```bash
 # 构建和启动
-docker-compose up -d
+docker compose up -d
 
 # 查看日志
-docker-compose logs -f
+docker compose logs -f
 
 # 停止服务
-docker-compose down
+docker compose down
 
 # 更新部署
-docker-compose pull
-docker-compose up -d
+docker compose pull
+docker compose up -d
 ```
 
 ### 方式三：云平台部署

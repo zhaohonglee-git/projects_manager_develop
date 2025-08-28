@@ -71,7 +71,7 @@ check_connection() {
 # 查看服务状态
 show_status() {
     log_info "查看远程服务状态..."
-    ssh "$REMOTE_USER@$REMOTE_HOST" "cd $REMOTE_PATH && docker-compose -f docker-compose.prod.yml ps"
+    ssh "$REMOTE_USER@$REMOTE_HOST" "cd $REMOTE_PATH && docker compose -f docker-compose.prod.yml ps"
 }
 
 # 查看日志
@@ -81,7 +81,7 @@ view_logs() {
     local tail="$3"
     local since="$4"
     
-    local cmd="cd $REMOTE_PATH && docker-compose -f docker-compose.prod.yml logs"
+    local cmd="cd $REMOTE_PATH && docker compose -f docker-compose.prod.yml logs"
     
     # 添加参数
     if [[ "$follow" == "true" ]]; then

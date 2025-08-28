@@ -1,0 +1,208 @@
+# Prometheus 告警规则
+# 项目管理系统监控告警配置
+
+groups:
+  # 系统资源告警
+  - name: system_alerts
+    rules:
+      # CPU 使用率过高
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: system
+        annotations:
+          summary: "CPU 使用率过高"
+          description: "实例 {{ $labels.instance }} CPU 使用率已超过 80%，当前值: {{ $value }}%"
+
+      # 内存使用率过高
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          service: system
+        annotations:
+          summary: "内存使用率过高"
+          description: "实例 {{ $labels.instance }} 内存使用率已超过 85%，当前值: {{ $value }}%"
+
+      # 磁盘使用率过高
+      - alert: HighDiskUsage
+        expr: (1 - (node_filesystem_avail_bytes{fstype!="tmpfs"} / node_filesystem_size_bytes{fstype!="tmpfs"})) * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+          service: system
+        annotations:
+          summary: "磁盘使用率过高"
+          description: "实例 {{ $labels.instance }} 磁盘 {{ $labels.mountpoint }} 使用率已超过 90%，当前值: {{ $value }}%"
+
+      # 系统负载过高
+      - alert: HighSystemLoad
+        expr: node_load1 > 4
+        for: 5m
+        labels:
+          severity: warning
+          service: system
+        annotations:
+          summary: "系统负载过高"
+          description: "实例 {{ $labels.instance }} 1分钟平均负载已超过 4，当前值: {{ $value }}"
+
+  # 容器服务告警
+  - name: container_alerts
+    rules:
+      # 容器停止运行
+      - alert: ContainerDown
+        expr: up{job="cadvisor"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: container
+        annotations:
+          summary: "容器服务不可用"
+          description: "容器监控服务 {{ $labels.instance }} 已停止响应"
+
+      # 容器内存使用率过高
+      - alert: ContainerHighMemoryUsage
+        expr: (container_memory_usage_bytes{name!=""} / container_spec_memory_limit_bytes{name!=""}) * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+          service: container
+        annotations:
+          summary: "容器内存使用率过高"
+          description: "容器 {{ $labels.name }} 内存使用率已超过 90%，当前值: {{ $value }}%"
+
+      # 容器 CPU 使用率过高
+      - alert: ContainerHighCPUUsage
+        expr: (rate(container_cpu_usage_seconds_total{name!=""}[5m]) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: container
+        annotations:
+          summary: "容器 CPU 使用率过高"
+          description: "容器 {{ $labels.name }} CPU 使用率已超过 80%，当前值: {{ $value }}%"
+
+  # 应用程序告警
+  - name: application_alerts
+    rules:
+      # 应用程序不可用
+      - alert: ApplicationDown
+        expr: up{job="app-health"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: application
+        annotations:
+          summary: "应用程序不可用"
+          description: "项目管理系统应用程序 {{ $labels.instance }} 无法访问"
+
+      # HTTP 响应时间过长
+      - alert: HighResponseTime
+        expr: http_request_duration_seconds{quantile="0.95"} > 5
+        for: 5m
+        labels:
+          severity: warning
+          service: application
+        annotations:
+          summary: "HTTP 响应时间过长"
+          description: "应用程序 {{ $labels.instance }} 95% 响应时间超过 5 秒，当前值: {{ $value }}s"
+
+      # HTTP 错误率过高
+      - alert: HighErrorRate
+        expr: (rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m])) * 100 > 5
+        for: 5m
+        labels:
+          severity: warning
+          service: application
+        annotations:
+          summary: "HTTP 错误率过高"
+          description: "应用程序 {{ $labels.instance }} 5xx 错误率超过 5%，当前值: {{ $value }}%"
+
+  # 数据库告警
+  - name: database_alerts
+    rules:
+      # 数据库不可用
+      - alert: DatabaseDown
+        expr: up{job="postgres-exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: database
+        annotations:
+          summary: "数据库不可用"
+          description: "PostgreSQL 数据库 {{ $labels.instance }} 无法连接"
+
+      # 数据库连接数过多
+      - alert: TooManyDatabaseConnections
+        expr: pg_stat_activity_count > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: database
+        annotations:
+          summary: "数据库连接数过多"
+          description: "PostgreSQL 数据库 {{ $labels.instance }} 连接数已超过 80，当前值: {{ $value }}"
+
+      # 数据库查询时间过长
+      - alert: SlowDatabaseQueries
+        expr: pg_stat_activity_max_tx_duration > 300
+        for: 5m
+        labels:
+          severity: warning
+          service: database
+        annotations:
+          summary: "数据库查询时间过长"
+          description: "PostgreSQL 数据库 {{ $labels.instance }} 存在运行超过 5 分钟的查询"
+
+  # SSL 证书告警
+  - name: ssl_alerts
+    rules:
+      # SSL 证书即将过期
+      - alert: SSLCertificateExpiringSoon
+        expr: (ssl_certificate_expiry_seconds - time()) / 86400 < 30
+        for: 1h
+        labels:
+          severity: warning
+          service: ssl
+        annotations:
+          summary: "SSL 证书即将过期"
+          description: "SSL 证书将在 {{ $value }} 天后过期"
+
+      # SSL 证书即将过期 (严重)
+      - alert: SSLCertificateExpiringSoonCritical
+        expr: (ssl_certificate_expiry_seconds - time()) / 86400 < 7
+        for: 1h
+        labels:
+          severity: critical
+          service: ssl
+        annotations:
+          summary: "SSL 证书即将过期 (严重)"
+          description: "SSL 证书将在 {{ $value }} 天后过期，请立即更新"
+
+  # 备份告警
+  - name: backup_alerts
+    rules:
+      # 备份文件过期
+      - alert: BackupFileOld
+        expr: (time() - backup_last_success_timestamp) / 86400 > 1
+        for: 1h
+        labels:
+          severity: warning
+          service: backup
+        annotations:
+          summary: "备份文件过期"
+          description: "最后一次成功备份已超过 1 天，请检查备份系统"
+
+      # 备份失败
+      - alert: BackupFailed
+        expr: backup_last_success == 0
+        for: 1h
+        labels:
+          severity: critical
+          service: backup
+        annotations:
+          summary: "备份失败"
+          description: "备份任务执行失败，请立即检查备份系统"

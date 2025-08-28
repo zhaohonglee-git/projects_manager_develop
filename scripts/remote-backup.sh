@@ -210,8 +210,8 @@ show_backup_status() {
         
         # 服务状态
         echo "=== 服务状态 ==="
-        if command -v docker-compose &> /dev/null; then
-            docker-compose -f docker-compose.prod.yml ps 2>/dev/null || echo "Docker Compose 服务未运行"
+        if command -v docker &> /dev/null && docker compose version &> /dev/null; then
+        docker compose -f docker-compose.prod.yml ps 2>/dev/null || echo "Docker Compose 服务未运行"
         else
             echo "Docker Compose 未安装"
         fi

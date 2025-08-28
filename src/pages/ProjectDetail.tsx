@@ -404,12 +404,12 @@ const ProjectDetail: React.FC = () => {
                     <Card title="售前方案支持阶段" size="small">
                       <Descriptions column={1} size="small">
                         <Descriptions.Item label="团队成员">
-                          {currentProject.firstStageTeam?.map((member: any, index: number) => (
+                          {Array.isArray(currentProject.firstStageTeam) ? currentProject.firstStageTeam.map((member: any, index: number) => (
                             <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
                               <div><strong>成员:</strong> {getUserNameById(member.userId) || '未指定'}</div>
                               <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
                             </div>
-                          )) || '暂无团队成员'}
+                          )) : '暂无团队成员'}
                         </Descriptions.Item>
                       </Descriptions>
                     </Card>
@@ -418,12 +418,12 @@ const ProjectDetail: React.FC = () => {
                     <Card title="招投标支持阶段" size="small">
                       <Descriptions column={1} size="small">
                         <Descriptions.Item label="团队成员">
-                          {currentProject.secondStageTeam?.map((member: any, index: number) => (
+                          {Array.isArray(currentProject.secondStageTeam) ? currentProject.secondStageTeam.map((member: any, index: number) => (
                             <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
                               <div><strong>成员:</strong> {getUserNameById(member.userId) || '未指定'}</div>
                               <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
                             </div>
-                          )) || '暂无团队成员'}
+                          )) : '暂无团队成员'}
                         </Descriptions.Item>
                       </Descriptions>
                     </Card>
@@ -432,12 +432,12 @@ const ProjectDetail: React.FC = () => {
                     <Card title="细化设计阶段" size="small">
                       <Descriptions column={1} size="small">
                         <Descriptions.Item label="团队成员">
-                          {currentProject.thirdStageTeam?.map((member: any, index: number) => (
+                          {Array.isArray(currentProject.thirdStageTeam) ? currentProject.thirdStageTeam.map((member: any, index: number) => (
                             <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
                               <div><strong>成员:</strong> {getUserNameById(member.userId) || '未指定'}</div>
                               <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
                             </div>
-                          )) || '暂无团队成员'}
+                          )) : '暂无团队成员'}
                         </Descriptions.Item>
                       </Descriptions>
                     </Card>

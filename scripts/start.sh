@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 set -e
 
 echo "Starting Project Manager Application..."
@@ -18,4 +18,4 @@ npx prisma db push
 
 # 启动应用
 echo "Starting the application..."
-exec node api/server.js
+exec node dist/server.js

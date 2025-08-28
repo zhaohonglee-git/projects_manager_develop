@@ -102,20 +102,18 @@ install_docker() {
 install_docker_compose() {
     log_info "安装 Docker Compose..."
     
-    if command -v docker-compose &> /dev/null; then
+    if command -v docker &> /dev/null && docker compose version &> /dev/null; then
         log_info "Docker Compose 已安装，跳过安装步骤"
         return
     fi
     
-    # 下载 Docker Compose
-    DOCKER_COMPOSE_VERSION="2.24.0"
-    sudo curl -L "https://github.com/docker/compose/releases/download/v${DOCKER_COMPOSE_VERSION}/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-    
-    # 添加执行权限
-    sudo chmod +x /usr/local/bin/docker-compose
-    
-    # 创建软链接
-    sudo ln -sf /usr/local/bin/docker-compose /usr/bin/docker-compose
+    # 对于 CentOS Stream 9，Docker Compose 通常已经包含在 Docker 安装中
+    # 如果需要单独安装，使用以下命令：
+    log_info "检查 Docker Compose 插件..."
+    if ! docker compose version &> /dev/null; then
+        log_warning "Docker Compose 插件未找到，请手动安装"
+        log_info "在 CentOS Stream 9 上，通常使用: dnf install docker-compose-plugin"
+    fi
     
     log_success "Docker Compose 安装完成"
 }
@@ -222,7 +220,7 @@ deploy_app() {
     cd /opt/projects-manager
     
     # 构建并启动服务
-    docker-compose -f docker-compose.prod.yml up -d --build
+    docker compose -f docker-compose.prod.yml up -d --build
     
     log_success "应用部署完成"
 }
@@ -258,10 +256,10 @@ show_info() {
     echo "备份目录: /opt/projects-manager/backups"
     echo
     echo "=== 常用命令 ==="
-    echo "查看服务状态: docker-compose -f /opt/projects-manager/docker-compose.prod.yml ps"
-    echo "查看日志: docker-compose -f /opt/projects-manager/docker-compose.prod.yml logs -f"
-    echo "重启服务: docker-compose -f /opt/projects-manager/docker-compose.prod.yml restart"
-    echo "停止服务: docker-compose -f /opt/projects-manager/docker-compose.prod.yml down"
+    echo "查看服务状态: docker compose -f /opt/projects-manager/docker-compose.prod.yml ps"
+    echo "查看日志: docker compose -f /opt/projects-manager/docker-compose.prod.yml logs -f"
+    echo "重启服务: docker compose -f /opt/projects-manager/docker-compose.prod.yml restart"
+    echo "停止服务: docker compose -f /opt/projects-manager/docker-compose.prod.yml down"
     echo
     echo "=== 下一步 ==="
     echo "1. 编辑环境配置: vi /opt/projects-manager/.env.production"

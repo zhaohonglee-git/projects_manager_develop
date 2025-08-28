@@ -1,47 +1,43 @@
 # 手动部署指南
 
-这是一个简化的手动部署指南，帮助你一步一步将项目管理系统部署到远程服务器 `root@172.16.161.250`。
+这是一个简化的手动部署指南，帮助你一步一步将项目管理系统部署到远程服务器。
+
+## 服务器信息
+
+- **服务器地址**: root@172.16.161.250
+- **系统**: CentOS Stream 9
+- **密码**: 123456
+- **Docker**: 已安装
+- **Docker Compose**: 已安装（使用 `docker compose` 命令）
 
 ## 前提条件
 
 - 你已经有另一个终端SSH连接到远程服务器
 - 本地项目文件完整
+- 远程服务器已安装 Docker 和 Docker Compose
 
 ## 部署步骤
 
-### 第一步：在远程服务器上安装Docker
+### 第一步：验证服务器环境
 
 在你的SSH终端（连接到 `root@172.16.161.250`）中执行：
 
 ```bash
-# 更新系统
-yum update -y
-
-# 安装Docker
-yum install -y docker
-
-# 启动Docker服务
-systemctl start docker
-systemctl enable docker
-
 # 验证Docker安装
 docker --version
+
+# 验证Docker Compose安装
+docker compose version
+
+# 确保Docker服务运行
+systemctl status docker
+
+# 如果Docker未启动，执行：
+systemctl start docker
+systemctl enable docker
 ```
 
-### 第二步：安装Docker Compose
-
-```bash
-# 下载Docker Compose
-curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-
-# 添加执行权限
-chmod +x /usr/local/bin/docker-compose
-
-# 验证安装
-docker-compose --version
-```
-
-### 第三步：创建项目目录
+### 第二步：创建项目目录
 
 ```bash
 # 创建项目目录
@@ -52,7 +48,7 @@ cd /opt/projects-manager
 mkdir -p data/postgres data/redis logs backups
 ```
 
-### 第四步：传输项目文件
+### 第三步：传输项目文件
 
 在你的**本地终端**（macOS）中执行：
 
@@ -73,7 +69,7 @@ rsync -avz .env.production root@172.16.161.250:/opt/projects-manager/
 rsync -avz src/ root@172.16.161.250:/opt/projects-manager/src/
 ```
 
-### 第五步：在远程服务器上配置环境
+### 第四步：在远程服务器上配置环境
 
 在**SSH终端**中执行：
 
@@ -102,46 +98,49 @@ cat .env.production
 nano .env.production
 ```
 
-### 第六步：构建和启动服务
+### 第五步：构建和启动服务
 
 ```bash
 # 构建Docker镜像
-docker-compose -f docker-compose.prod.yml build
+docker compose -f docker-compose.prod.yml build
 
 # 启动所有服务
-docker-compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml up -d
 
 # 查看服务状态
-docker-compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml ps
 ```
 
-### 第七步：等待服务启动
+### 第六步：等待服务启动
 
 ```bash
 # 查看应用日志
-docker-compose -f docker-compose.prod.yml logs -f app
+docker compose -f docker-compose.prod.yml logs -f app
 
 # 等待看到类似这样的日志：
 # "Server running on port 3000"
 # "Database connected successfully"
 ```
 
-### 第八步：配置防火墙（如果需要）
+### 第七步：配置防火墙（CentOS Stream 9）
 
 ```bash
+# 检查防火墙状态
+systemctl status firewalld
+
 # 开放80端口（HTTP）
 firewall-cmd --permanent --add-port=80/tcp
 firewall-cmd --reload
 
-# 或者如果使用iptables
-iptables -A INPUT -p tcp --dport 80 -j ACCEPT
+# 验证端口开放
+firewall-cmd --list-ports
 ```
 
-### 第九步：验证部署
+### 第八步：验证部署
 
 ```bash
 # 检查服务状态
-docker-compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml ps
 
 # 测试应用响应
 curl http://localhost
@@ -162,21 +161,21 @@ docker ps
 
 ```bash
 # 查看服务状态
-docker-compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml ps
 
 # 查看日志
-docker-compose -f docker-compose.prod.yml logs -f
+docker compose -f docker-compose.prod.yml logs -f
 
 # 重启服务
-docker-compose -f docker-compose.prod.yml restart
+docker compose -f docker-compose.prod.yml restart
 
 # 停止服务
-docker-compose -f docker-compose.prod.yml down
+docker compose -f docker-compose.prod.yml down
 
 # 更新应用（重新部署）
-docker-compose -f docker-compose.prod.yml down
-docker-compose -f docker-compose.prod.yml build
-docker-compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml down
+docker compose -f docker-compose.prod.yml build
+docker compose -f docker-compose.prod.yml up -d
 ```
 
 ## 故障排除
@@ -216,12 +215,12 @@ cat .env.production | grep -E "POSTGRES_PASSWORD|REDIS_PASSWORD"
 
 ```bash
 # 查看详细日志
-docker-compose -f docker-compose.prod.yml logs
+docker compose -f docker-compose.prod.yml logs
 
 # 查看特定服务日志
-docker-compose -f docker-compose.prod.yml logs app
-docker-compose -f docker-compose.prod.yml logs postgres
-docker-compose -f docker-compose.prod.yml logs redis
+docker compose -f docker-compose.prod.yml logs app
+docker compose -f docker-compose.prod.yml logs postgres
+docker compose -f docker-compose.prod.yml logs redis
 ```
 
 ### 如果端口被占用：
@@ -262,4 +261,4 @@ usermod -aG docker $USER
 
 ---
 
-**提示**: 这个指南假设你使用CentOS/RHEL系统。如果使用Ubuntu/Debian，请将 `yum` 替换为 `apt-get`。
+**提示**: 这个指南专门针对 CentOS Stream 9 系统进行了优化，使用 `docker compose` 命令（而非旧版的 `docker-compose`）。

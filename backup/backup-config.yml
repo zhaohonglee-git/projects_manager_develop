@@ -1,0 +1,219 @@
+# 项目管理系统备份策略配置
+# 用于定义备份计划、保留策略和恢复流程
+
+# 基础配置
+backup:
+  # 备份目录
+  backup_dir: "/opt/projects-manager/backups"
+  # 项目目录
+  project_dir: "/opt/projects-manager"
+  # 日志文件
+  log_file: "/opt/projects-manager/logs/backup.log"
+  
+  # 保留策略
+  retention:
+    # 保留天数
+    days: 30
+    # 最大备份文件数量
+    max_backups: 50
+    # 每日备份保留数量
+    daily_backups: 7
+    # 每周备份保留数量
+    weekly_backups: 4
+    # 每月备份保留数量
+    monthly_backups: 12
+
+# 备份计划
+schedule:
+  # 每日备份 (凌晨2点)
+  daily:
+    enabled: true
+    time: "02:00"
+    cron: "0 2 * * *"
+    types: ["database", "uploads", "config"]
+    
+  # 每周备份 (周日凌晨3点)
+  weekly:
+    enabled: true
+    time: "03:00"
+    cron: "0 3 * * 0"
+    types: ["database", "uploads", "config", "logs"]
+    
+  # 每月备份 (每月1号凌晨4点)
+  monthly:
+    enabled: true
+    time: "04:00"
+    cron: "0 4 1 * *"
+    types: ["database", "uploads", "config", "logs", "full"]
+
+# 备份类型配置
+backup_types:
+  # 数据库备份
+  database:
+    enabled: true
+    container_name: "postgres"
+    database_name: "projects_manager"
+    username: "postgres"
+    compression: true
+    format: "sql"
+    
+  # 上传文件备份
+  uploads:
+    enabled: true
+    source_dir: "uploads"
+    compression: true
+    exclude_patterns:
+      - "*.tmp"
+      - "*.log"
+      - ".DS_Store"
+      
+  # 配置文件备份
+  config:
+    enabled: true
+    files:
+      - ".env.production"
+      - "docker-compose.prod.yml"
+      - "nginx/"
+      - "ssl/"
+      - "monitoring/"
+    compression: true
+    
+  # 日志备份
+  logs:
+    enabled: true
+    source_dir: "logs"
+    compression: true
+    max_age_days: 7
+    
+  # 完整备份
+  full:
+    enabled: true
+    exclude_dirs:
+      - "node_modules"
+      - ".git"
+      - "dist"
+      - "backups"
+    compression: true
+
+# 存储配置
+storage:
+  # 本地存储
+  local:
+    enabled: true
+    path: "/opt/projects-manager/backups"
+    
+  # 远程存储 (可选)
+  remote:
+    # AWS S3
+    s3:
+      enabled: false
+      bucket: "projects-manager-backups"
+      region: "us-west-2"
+      access_key_id: "${AWS_ACCESS_KEY_ID}"
+      secret_access_key: "${AWS_SECRET_ACCESS_KEY}"
+      
+    # 阿里云 OSS
+    oss:
+      enabled: false
+      bucket: "projects-manager-backups"
+      endpoint: "oss-cn-hangzhou.aliyuncs.com"
+      access_key_id: "${OSS_ACCESS_KEY_ID}"
+      access_key_secret: "${OSS_ACCESS_KEY_SECRET}"
+      
+    # FTP/SFTP
+    ftp:
+      enabled: false
+      host: "backup.example.com"
+      port: 22
+      username: "backup_user"
+      password: "${FTP_PASSWORD}"
+      remote_path: "/backups/projects-manager"
+
+# 通知配置
+notifications:
+  # 邮件通知
+  email:
+    enabled: false
+    smtp_host: "smtp.example.com"
+    smtp_port: 587
+    username: "backup@example.com"
+    password: "${EMAIL_PASSWORD}"
+    from: "backup@example.com"
+    to: ["admin@example.com"]
+    
+  # Slack 通知
+  slack:
+    enabled: false
+    webhook_url: "${SLACK_WEBHOOK_URL}"
+    channel: "#alerts"
+    
+  # 钉钉通知
+  dingtalk:
+    enabled: false
+    webhook_url: "${DINGTALK_WEBHOOK_URL}"
+    secret: "${DINGTALK_SECRET}"
+
+# 恢复配置
+restore:
+  # 数据库恢复
+  database:
+    # 恢复前是否停止应用
+    stop_app: true
+    # 恢复前是否备份当前数据
+    backup_current: true
+    # 恢复后是否重启应用
+    restart_app: true
+    
+  # 文件恢复
+  files:
+    # 恢复前是否备份当前文件
+    backup_current: true
+    # 文件权限
+    permissions: "644"
+    # 目录权限
+    dir_permissions: "755"
+    
+# 监控配置
+monitoring:
+  # 备份状态检查
+  health_check:
+    enabled: true
+    # 检查间隔 (小时)
+    interval: 6
+    # 最大备份年龄 (小时)
+    max_backup_age: 26
+    
+  # 磁盘空间监控
+  disk_space:
+    enabled: true
+    # 最小可用空间 (GB)
+    min_free_space: 5
+    # 警告阈值 (GB)
+    warning_threshold: 10
+    
+  # 备份文件完整性检查
+  integrity_check:
+    enabled: true
+    # 检查频率 (天)
+    frequency: 7
+    # 检查方法
+    method: "checksum"
+
+# 安全配置
+security:
+  # 备份文件加密
+  encryption:
+    enabled: false
+    algorithm: "AES-256"
+    key_file: "/opt/projects-manager/ssl/backup.key"
+    
+  # 访问控制
+  access_control:
+    # 备份文件权限
+    file_permissions: "600"
+    # 备份目录权限
+    dir_permissions: "700"
+    # 所有者
+    owner: "root"
+    # 组
+    group: "root"
