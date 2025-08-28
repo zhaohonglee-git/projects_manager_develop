@@ -310,7 +310,7 @@ router.post('/', authenticateToken, async (req: AuthRequest, res) => {
         endDate: endDate ? new Date(endDate) : null,
         owner: { connect: { id: req.user!.id } },
         ...(projectManagerId && { projectManager: { connect: { id: projectManagerId } } }),
-        marketStaff: marketStaff ? { connect: { id: marketStaff } } : undefined,
+        marketStaff: marketStaff || null,
       },
       include: {
         owner: {

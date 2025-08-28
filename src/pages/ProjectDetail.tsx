@@ -368,7 +368,7 @@ const ProjectDetail: React.FC = () => {
                       <strong>{currentProject.name}</strong>
                     </Descriptions.Item>
                     <Descriptions.Item label="项目预计金额">
-                      {formatAmountToWan(currentProject.contractAmount)}
+                      {formatAmountToWan(currentProject.budget)}
                     </Descriptions.Item>
                     <Descriptions.Item label="项目分类">
                       <Tag color={getCategoryColor(currentProject.category)}>

@@ -2,7 +2,7 @@ import express from 'express';
 import multer from 'multer';
 import * as XLSX from 'xlsx';
 import { z } from 'zod';
-import { authenticateToken } from '../middleware/auth';
+import { authenticateToken, AuthRequest } from '../middleware/auth';
 import { prisma as db } from '../lib/db';
 import { UserRole } from '@prisma/client';
 
@@ -35,6 +35,8 @@ const projectImportSchema = z.object({
   budget: z.number().optional(), // 项目预计金额
   status: z.enum(['LV1', 'LV2', 'LV3', 'LV4', 'LV5', 'LV6', 'LV7', 'LV8', 'LV9']).default('LV1'),
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).default('MEDIUM'),
+  startDate: z.string().optional(), // 开始日期
+  endDate: z.string().optional(), // 结束日期
   projectManagerName: z.string().optional(), // 项目经理姓名
   marketStaff: z.string().optional(), // 市场人员
   projectIntro: z.string().optional(), // 项目简介
@@ -174,7 +176,7 @@ function mapExcelDataToProject(excelRow: any): any {
 }
 
 // 获取导入模板
-router.get('/template', authenticateToken, async (req, res) => {
+router.get('/template', authenticateToken, async (req: AuthRequest, res) => {
   try {
     // 创建模板数据 - 与前端导出模板完全一致
     const templateData = [
@@ -278,7 +280,7 @@ router.get('/template', authenticateToken, async (req, res) => {
 });
 
 // 预览导入数据
-router.post('/preview', authenticateToken, upload.single('file'), async (req, res) => {
+router.post('/preview', authenticateToken, upload.single('file'), async (req: AuthRequest, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({
@@ -425,7 +427,7 @@ router.post('/preview', authenticateToken, upload.single('file'), async (req, re
 });
 
 // 执行数据导入
-router.post('/execute', authenticateToken, upload.single('file'), async (req, res) => {
+router.post('/execute', authenticateToken, upload.single('file'), async (req: AuthRequest, res) => {
   try {
     const user = req.user;
     
@@ -511,15 +513,15 @@ router.post('/execute', authenticateToken, upload.single('file'), async (req, re
           }
         }
         
-        // 验证项目经理邮箱
-        if (validatedData.projectManagerEmail) {
-          const projectManager = await db.user.findUnique({
-            where: { email: validatedData.projectManagerEmail }
+        // 验证项目经理姓名
+        if (validatedData.projectManagerName) {
+          const projectManager = await db.user.findFirst({
+            where: { name: validatedData.projectManagerName }
           });
           if (!projectManager) {
             rowErrors.push({
-              field: 'projectManagerEmail',
-              message: '项目经理邮箱在系统中不存在'
+              field: 'projectManagerName',
+              message: '项目经理姓名在系统中不存在'
             });
           }
         }

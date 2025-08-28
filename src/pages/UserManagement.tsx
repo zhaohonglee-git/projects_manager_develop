@@ -73,7 +73,7 @@ const UserManagement: React.FC = () => {
       setEditingUser(user);
       form.setFieldsValue({
         email: user.email,
-        username: user.username || '',
+        username: user.name || '',
         name: user.name,
         role: user.role,
       });
