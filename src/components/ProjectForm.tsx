@@ -61,10 +61,22 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
         grossProfit: initialValues.grossProfit,
         // 转换毛利率：从小数形式转换为百分比数值显示
         grossProfitRate: initialValues.grossProfitRate ? initialValues.grossProfitRate * 100 : undefined,
-        // 确保团队分工字段被正确设置
-        firstStageTeam: initialValues.firstStageTeam || [],
-        secondStageTeam: initialValues.secondStageTeam || [],
-        thirdStageTeam: initialValues.thirdStageTeam || [],
+        // 确保团队分工字段被正确设置，处理JSON字符串格式
+        firstStageTeam: Array.isArray(initialValues.firstStageTeam) 
+          ? initialValues.firstStageTeam 
+          : (typeof initialValues.firstStageTeam === 'string' 
+              ? JSON.parse(initialValues.firstStageTeam || '[]') 
+              : []),
+        secondStageTeam: Array.isArray(initialValues.secondStageTeam) 
+          ? initialValues.secondStageTeam 
+          : (typeof initialValues.secondStageTeam === 'string' 
+              ? JSON.parse(initialValues.secondStageTeam || '[]') 
+              : []),
+        thirdStageTeam: Array.isArray(initialValues.thirdStageTeam) 
+          ? initialValues.thirdStageTeam 
+          : (typeof initialValues.thirdStageTeam === 'string' 
+              ? JSON.parse(initialValues.thirdStageTeam || '[]') 
+              : []),
       };
 
       form.setFieldsValue(formValues);

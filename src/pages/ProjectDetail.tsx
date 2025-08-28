@@ -404,12 +404,19 @@ const ProjectDetail: React.FC = () => {
                     <Card title="售前方案支持阶段" size="small">
                       <Descriptions column={1} size="small">
                         <Descriptions.Item label="团队成员">
-                          {Array.isArray(currentProject.firstStageTeam) ? currentProject.firstStageTeam.map((member: any, index: number) => (
-                            <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
-                              <div><strong>成员:</strong> {getUserNameById(member.userId) || '未指定'}</div>
-                              <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
-                            </div>
-                          )) : '暂无团队成员'}
+                          {(() => {
+                            const team = Array.isArray(currentProject.firstStageTeam) 
+                              ? currentProject.firstStageTeam 
+                              : (typeof currentProject.firstStageTeam === 'string' 
+                                  ? JSON.parse(currentProject.firstStageTeam || '[]') 
+                                  : []);
+                            return team.length > 0 ? team.map((member: any, index: number) => (
+                              <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
+                                <div><strong>成员:</strong> {getUserNameById(member.userId) || '未指定'}</div>
+                                <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
+                              </div>
+                            )) : '暂无团队成员';
+                          })()} 
                         </Descriptions.Item>
                       </Descriptions>
                     </Card>
@@ -418,12 +425,19 @@ const ProjectDetail: React.FC = () => {
                     <Card title="招投标支持阶段" size="small">
                       <Descriptions column={1} size="small">
                         <Descriptions.Item label="团队成员">
-                          {Array.isArray(currentProject.secondStageTeam) ? currentProject.secondStageTeam.map((member: any, index: number) => (
-                            <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
-                              <div><strong>成员:</strong> {getUserNameById(member.userId) || '未指定'}</div>
-                              <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
-                            </div>
-                          )) : '暂无团队成员'}
+                          {(() => {
+                            const team = Array.isArray(currentProject.secondStageTeam) 
+                              ? currentProject.secondStageTeam 
+                              : (typeof currentProject.secondStageTeam === 'string' 
+                                  ? JSON.parse(currentProject.secondStageTeam || '[]') 
+                                  : []);
+                            return team.length > 0 ? team.map((member: any, index: number) => (
+                              <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
+                                <div><strong>成员:</strong> {getUserNameById(member.userId) || '未指定'}</div>
+                                <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
+                              </div>
+                            )) : '暂无团队成员';
+                          })()} 
                         </Descriptions.Item>
                       </Descriptions>
                     </Card>
@@ -432,12 +446,19 @@ const ProjectDetail: React.FC = () => {
                     <Card title="细化设计阶段" size="small">
                       <Descriptions column={1} size="small">
                         <Descriptions.Item label="团队成员">
-                          {Array.isArray(currentProject.thirdStageTeam) ? currentProject.thirdStageTeam.map((member: any, index: number) => (
-                            <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
-                              <div><strong>成员:</strong> {getUserNameById(member.userId) || '未指定'}</div>
-                              <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
-                            </div>
-                          )) : '暂无团队成员'}
+                          {(() => {
+                            const team = Array.isArray(currentProject.thirdStageTeam) 
+                              ? currentProject.thirdStageTeam 
+                              : (typeof currentProject.thirdStageTeam === 'string' 
+                                  ? JSON.parse(currentProject.thirdStageTeam || '[]') 
+                                  : []);
+                            return team.length > 0 ? team.map((member: any, index: number) => (
+                              <div key={index} className="mb-2 p-2 bg-gray-50 rounded">
+                                <div><strong>成员:</strong> {getUserNameById(member.userId) || '未指定'}</div>
+                                <div><strong>职责:</strong> {member.responsibilities || '未指定'}</div>
+                              </div>
+                            )) : '暂无团队成员';
+                          })()} 
                         </Descriptions.Item>
                       </Descriptions>
                     </Card>
@@ -615,9 +636,21 @@ const ProjectDetail: React.FC = () => {
                 contractAmount: currentProject.contractAmount,
                 grossProfit: currentProject.grossProfit,
                 grossProfitRate: currentProject.grossProfitRate,
-                firstStageTeam: currentProject.firstStageTeam || [],
-                secondStageTeam: currentProject.secondStageTeam || [],
-                thirdStageTeam: currentProject.thirdStageTeam || []
+                firstStageTeam: Array.isArray(currentProject.firstStageTeam) 
+                  ? currentProject.firstStageTeam 
+                  : (typeof currentProject.firstStageTeam === 'string' 
+                      ? JSON.parse(currentProject.firstStageTeam || '[]') 
+                      : []),
+                secondStageTeam: Array.isArray(currentProject.secondStageTeam) 
+                  ? currentProject.secondStageTeam 
+                  : (typeof currentProject.secondStageTeam === 'string' 
+                      ? JSON.parse(currentProject.secondStageTeam || '[]') 
+                      : []),
+                thirdStageTeam: Array.isArray(currentProject.thirdStageTeam) 
+                  ? currentProject.thirdStageTeam 
+                  : (typeof currentProject.thirdStageTeam === 'string' 
+                      ? JSON.parse(currentProject.thirdStageTeam || '[]') 
+                      : [])
               }}
               users={users}
             />
