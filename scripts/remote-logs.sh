@@ -8,7 +8,7 @@ set -e
 # 配置变量
 REMOTE_HOST="172.16.161.250"
 REMOTE_USER="root"
-REMOTE_PATH="/opt/projects-manager"
+REMOTE_PATH="/home/projects_manager"
 
 # 颜色定义
 RED='\033[0;31m'

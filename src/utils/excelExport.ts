@@ -80,9 +80,27 @@ const formatDate = (date: string | undefined): string => {
 };
 
 // 格式化团队信息
-const formatTeam = (team: any[] | undefined, users: User[] = []): string => {
-  if (!team || team.length === 0) return '';
-  return team.map(member => {
+const formatTeam = (team: any[] | string | undefined, users: User[] = []): string => {
+  if (!team) return '';
+  
+  // 处理字符串格式的团队数据（JSON字符串）
+  let teamArray: any[] = [];
+  if (typeof team === 'string') {
+    try {
+      teamArray = JSON.parse(team);
+    } catch (error) {
+      console.warn('Failed to parse team data:', team);
+      return '';
+    }
+  } else if (Array.isArray(team)) {
+    teamArray = team;
+  } else {
+    return '';
+  }
+  
+  if (teamArray.length === 0) return '';
+  
+  return teamArray.map(member => {
     if (typeof member === 'object' && member !== null) {
       const userId = member.userId || '';
       const responsibilities = member.responsibilities || '';
