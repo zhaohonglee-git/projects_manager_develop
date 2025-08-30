@@ -41,7 +41,7 @@ const hasProjectAccess = (project: any, user: any): boolean => {
 
 // 验证schemas
 const createProjectSchema = z.object({
-  name: z.string().min(1, 'Project name is required'),
+  name: z.string().min(1, 'Project name is required').max(40, 'Project name cannot exceed 40 characters'),
   description: z.string().nullable().optional(),
   status: z.enum(['LV1', 'LV2', 'LV3', 'LV4', 'LV5', 'LV6', 'LV7', 'LV8', 'LV9']).optional(),
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).optional(),
@@ -89,7 +89,7 @@ const createProjectSchema = z.object({
 });
 
 const updateProjectSchema = z.object({
-  name: z.string().min(1, 'Project name is required').optional(),
+  name: z.string().min(1, 'Project name is required').max(40, 'Project name cannot exceed 40 characters').optional(),
   description: z.string().nullable().optional(),
   status: z.enum(['LV1', 'LV2', 'LV3', 'LV4', 'LV5', 'LV6', 'LV7', 'LV8', 'LV9']).optional(),
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).optional(),
@@ -139,7 +139,7 @@ const updateProjectSchema = z.object({
 // 获取所有项目
 router.get('/', authenticateToken, async (req: AuthRequest, res) => {
   try {
-    const { page = '1', limit = '10', status, priority, search, projectManagerId, category } = req.query;
+    const { page = '1', limit = '10', status, priority, search, projectManagerId, category, sortBy, sortOrder } = req.query;
     const pageNum = parseInt(page as string);
     const limitNum = parseInt(limit as string);
     const skip = (pageNum - 1) * limitNum;
@@ -176,10 +176,21 @@ router.get('/', authenticateToken, async (req: AuthRequest, res) => {
       ];
     }
 
+    // 构建排序条件
+    let orderBy: any = { createdAt: 'desc' }; // 默认排序
+    if (sortBy && sortOrder) {
+      const validSortFields = ['name', 'budget', 'status', 'priority', 'category', 'contractAmount', 'createdAt', 'updatedAt'];
+      const validSortOrders = ['asc', 'desc'];
+      
+      if (validSortFields.includes(sortBy as string) && validSortOrders.includes(sortOrder as string)) {
+        orderBy = { [sortBy as string]: sortOrder as string };
+      }
+    }
+
     // 获取所有符合基础条件的项目
     let allProjects = await prisma.project.findMany({
       where,
-      orderBy: { createdAt: 'desc' },
+      orderBy,
       include: {
         owner: {
           select: {
@@ -310,7 +321,7 @@ router.post('/', authenticateToken, async (req: AuthRequest, res) => {
         endDate: endDate ? new Date(endDate) : null,
         owner: { connect: { id: req.user!.id } },
         ...(projectManagerId && { projectManager: { connect: { id: projectManagerId } } }),
-        marketStaff: marketStaff || null,
+        ...(marketStaff && { marketStaff: { connect: { id: marketStaff } } }),
       },
       include: {
         owner: {
@@ -418,7 +429,9 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
         ...(projectManagerId !== undefined && {
           projectManager: projectManagerId ? { connect: { id: projectManagerId } } : { disconnect: true }
         }),
-        ...(marketStaff !== undefined && { marketStaff }),
+        ...(marketStaff !== undefined && {
+          marketStaff: marketStaff ? { connect: { id: marketStaff } } : { disconnect: true }
+        }),
         ...(category !== undefined && { category }),
         // 处理团队分工字段
         ...(firstStageTeam !== undefined && { firstStageTeam }),

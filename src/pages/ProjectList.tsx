@@ -155,13 +155,17 @@ const ProjectList: React.FC = () => {
   };
 
   const handleTableChange = (pagination: any, filters: any, sorter: any) => {
-    const sortOrder = sorter.order === 'ascend' ? 'asc' as const : 'desc' as const;
-    const params = {
+    const params: any = {
       page: pagination.current,
       limit: pagination.pageSize,
-      sortBy: sorter.field,
-      sortOrder,
     };
+    
+    // 只有当用户实际进行了排序操作时才添加排序参数
+    if (sorter && sorter.field && sorter.order) {
+      params.sortBy = sorter.field;
+      params.sortOrder = sorter.order === 'ascend' ? 'asc' : 'desc';
+    }
+    
     setFilters(params);
     fetchProjects(params);
   };
@@ -287,16 +291,24 @@ const ProjectList: React.FC = () => {
       dataIndex: 'name',
       key: 'name',
       sorter: true,
-      width: 200,
+      width: 250,
       fixed: 'left' as const,
       render: (text: string, record: Project) => (
-        <Button 
-          type="link" 
-          onClick={() => navigate(`/projects/${record.id}`)}
-          className="p-0 h-auto"
-        >
-          {text}
-        </Button>
+        <Tooltip title={text} placement="topLeft">
+          <Button 
+            type="link" 
+            onClick={() => navigate(`/projects/${record.id}`)}
+            className="p-0 h-auto text-left w-full"
+            style={{
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              display: 'block'
+            }}
+          >
+            {text}
+          </Button>
+        </Tooltip>
       ),
     },
     {

@@ -175,9 +175,12 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                     },
                   },
                 ]}
-              >
-                <Input placeholder="请输入项目名称" />
-              </Form.Item>
+              >                <Input
+              placeholder="请输入项目名称"
+              maxLength={40}
+              showCount
+              allowClear
+            />              </Form.Item>
             </Col>
             <Col span={12}>
               <Form.Item

@@ -9,6 +9,7 @@ import {
   Button,
   Space,
   Spin,
+  Tooltip,
 } from 'antd';
 import {
   ProjectOutlined,
@@ -86,13 +87,21 @@ const Dashboard: React.FC = () => {
       dataIndex: 'name',
       key: 'name',
       render: (text: string, record: Project) => (
-        <Button 
-          type="link" 
-          onClick={() => navigate(`/projects/${record.id}`)}
-          className="p-0 h-auto"
-        >
-          {text}
-        </Button>
+        <Tooltip title={text} placement="topLeft">
+          <Button 
+            type="link" 
+            onClick={() => navigate(`/projects/${record.id}`)}
+            className="p-0 h-auto text-left w-full"
+            style={{
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              display: 'block'
+            }}
+          >
+            {text}
+          </Button>
+        </Tooltip>
       ),
     },
     {
