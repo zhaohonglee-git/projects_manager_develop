@@ -19,7 +19,15 @@ dotenv.config();
 
 const app: express.Application = express();
 
-app.use(cors());
+// CORS配置 - 完全开放模式，允许所有来源访问
+const corsOptions = {
+  origin: true, // 允许所有来源访问
+  credentials: true, // 允许携带凭证
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
+};
+
+app.use(cors(corsOptions));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
