@@ -321,7 +321,7 @@ router.post('/', authenticateToken, async (req: AuthRequest, res) => {
         endDate: endDate ? new Date(endDate) : null,
         owner: { connect: { id: req.user!.id } },
         ...(projectManagerId && { projectManager: { connect: { id: projectManagerId } } }),
-        ...(marketStaff && { marketStaff: { connect: { id: marketStaff } } }),
+        ...(marketStaff && { marketStaff }),
       },
       include: {
         owner: {
@@ -429,9 +429,7 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
         ...(projectManagerId !== undefined && {
           projectManager: projectManagerId ? { connect: { id: projectManagerId } } : { disconnect: true }
         }),
-        ...(marketStaff !== undefined && {
-          marketStaff: marketStaff ? { connect: { id: marketStaff } } : { disconnect: true }
-        }),
+        ...(marketStaff !== undefined && { marketStaff }),
         ...(category !== undefined && { category }),
         // 处理团队分工字段
         ...(firstStageTeam !== undefined && { firstStageTeam }),

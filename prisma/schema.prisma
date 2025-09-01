@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -14,70 +8,54 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  username  String   @unique
-  name      String?
-  avatar    String?
-  password  String
-  role      UserRole @default(USER)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  // Relations
-  ownedProjects     Project[] @relation("ProjectOwner")
-  managedProjects   Project[] @relation("ProjectManager")
+  id              String    @id @default(cuid())
+  email           String    @unique
+  username        String    @unique
+  name            String?
+  avatar          String?
+  password        String
+  role            UserRole  @default(USER)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  ownedProjects   Project[] @relation("ProjectOwner")
+  managedProjects Project[] @relation("ProjectManager")
 
   @@map("users")
 }
 
 model Project {
-  id          String   @id @default(cuid())
-  name        String
-  description String?
-  status      ProjectStatus @default(LV2)
-  priority    Priority @default(MEDIUM)
-  startDate   DateTime?
-  endDate     DateTime?
-  budget      Float?  // 金额（万元）
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  
-  // 基本信息
-  projectIntro String?  // 项目简介
-  supportTime  String?  // 支持时间
-  projectOwnership ProjectOwnership? // 项目归属
-  
-  // 人员信息
-  projectManagerId String? // 项目经理ID
-  projectManager   User?   @relation("ProjectManager", fields: [projectManagerId], references: [id])
-  marketStaff      String? // 市场人员姓名
-  
-  // 财务信息
-  contractAmount   Float?  // 合同金额
-  materialCost     Float?  // 物料成本
-  deliveryCost     Float?  // 交付成本
-  grossProfit      Float?  // 毛利
-  grossProfitRate  Float?  // 毛利率
-  
-  // 进度管理
-  milestones       Json?   // 里程碑事件 (JSON格式存储)
-  weeklyWork       String? // 本周工作
-  nextWeekPlan     String? // 下周项目推动工作简报
-  weeklyWorkLastEditedAt     DateTime? // 本周工作最后编辑时间
-  nextWeekPlanLastEditedAt   DateTime? // 下周工作计划最后编辑时间
-  
-  // 团队分工
-  firstStageTeam   Json?   // 售前方案支持阶段团队 (JSON格式存储)
-  secondStageTeam  Json?   // 招投标支持阶段团队 (JSON格式存储)
-  thirdStageTeam   Json?   // 细化设计阶段团队 (JSON格式存储)
-  
-  // 项目分类
-  category         ProjectCategory @default(ACTIVE) // 项目分类：不活跃、活跃、重点、已成交
-  
-  // Relations
-  ownerId     String
-  owner       User     @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  id                       String            @id @default(cuid())
+  name                     String
+  description              String?
+  status                   ProjectStatus     @default(LV2)
+  priority                 Priority          @default(MEDIUM)
+  startDate                DateTime?
+  endDate                  DateTime?
+  budget                   Float?
+  createdAt                DateTime          @default(now())
+  updatedAt                DateTime          @updatedAt
+  projectIntro             String?
+  supportTime              String?
+  projectOwnership         ProjectOwnership?
+  projectManagerId         String?
+  marketStaff              String?
+  contractAmount           Float?
+  materialCost             Float?
+  deliveryCost             Float?
+  grossProfit              Float?
+  grossProfitRate          Float?
+  milestones               Json?
+  weeklyWork               String?
+  nextWeekPlan             String?
+  weeklyWorkLastEditedAt   DateTime?
+  nextWeekPlanLastEditedAt DateTime?
+  firstStageTeam           Json?
+  secondStageTeam          Json?
+  thirdStageTeam           Json?
+  category                 ProjectCategory   @default(ACTIVE)
+  ownerId                  String
+  owner                    User              @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  projectManager           User?             @relation("ProjectManager", fields: [projectManagerId], references: [id])
 
   @@map("projects")
 }
@@ -107,14 +85,14 @@ enum Priority {
 }
 
 enum ProjectOwnership {
-  EQUIPMENT_SALES  // 设备销售
-  OPERATION        // 运营
-  INDUSTRY_SERVICE // 产业服务
+  EQUIPMENT_SALES
+  OPERATION
+  INDUSTRY_SERVICE
 }
 
 enum ProjectCategory {
-  INACTIVE    // 不活跃
-  ACTIVE      // 活跃
-  KEY         // 重点
-  CLOSED      // 已成交
+  INACTIVE
+  ACTIVE
+  KEY
+  CLOSED
 }

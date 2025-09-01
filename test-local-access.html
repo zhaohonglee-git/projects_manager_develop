@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>本地服务测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 3px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>本地开发服务器连接测试</h1>
+        
+        <div class="test-section info">
+            <h3>问题说明</h3>
+            <p>您遇到的 "Network Error" 是由于系统代理设置导致的。本页面将帮助您测试和解决连接问题。</p>
+        </div>
+
+        <div class="test-section">
+            <h3>1. 测试后端API连接</h3>
+            <button onclick="testAPI()">测试 API Health</button>
+            <div id="api-result" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>2. 测试前端页面访问</h3>
+            <button onclick="testFrontend()">测试前端页面</button>
+            <div id="frontend-result" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>3. 直接访问链接</h3>
+            <p>如果上述测试成功，您可以直接点击以下链接：</p>
+            <a href="http://localhost:5173/" target="_blank">打开前端应用</a> |
+            <a href="http://localhost:5173/login" target="_blank">打开登录页面</a> |
+            <a href="http://localhost:3001/api/health" target="_blank">查看API状态</a>
+        </div>
+
+        <div class="test-section info">
+            <h3>解决方案</h3>
+            <p><strong>如果测试失败，请尝试以下方法：</strong></p>
+            <ol>
+                <li><strong>浏览器设置：</strong>在浏览器代理设置中，将 <code>localhost</code> 和 <code>127.0.0.1</code> 添加到代理例外列表</li>
+                <li><strong>系统代理：</strong>临时关闭系统代理设置</li>
+                <li><strong>使用其他浏览器：</strong>尝试使用不同的浏览器访问</li>
+                <li><strong>直接IP访问：</strong>尝试使用 <code>http://127.0.0.1:5173</code> 代替 <code>http://localhost:5173</code></li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        async function testAPI() {
+            const resultDiv = document.getElementById('api-result');
+            resultDiv.textContent = '正在测试...';
+            resultDiv.className = 'result info';
+            
+            try {
+                const response = await fetch('http://localhost:3001/api/health', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.textContent = `✅ API连接成功！\n响应数据: ${JSON.stringify(data, null, 2)}`;
+                    resultDiv.className = 'result success';
+                } else {
+                    resultDiv.textContent = `❌ API响应错误: ${response.status} ${response.statusText}`;
+                    resultDiv.className = 'result error';
+                }
+            } catch (error) {
+                resultDiv.textContent = `❌ API连接失败: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        async function testFrontend() {
+            const resultDiv = document.getElementById('frontend-result');
+            resultDiv.textContent = '正在测试...';
+            resultDiv.className = 'result info';
+            
+            try {
+                const response = await fetch('http://localhost:5173/', {
+                    method: 'GET'
+                });
+                
+                if (response.ok) {
+                    resultDiv.textContent = `✅ 前端页面连接成功！\n状态码: ${response.status}`;
+                    resultDiv.className = 'result success';
+                } else {
+                    resultDiv.textContent = `❌ 前端页面响应错误: ${response.status} ${response.statusText}`;
+                    resultDiv.className = 'result error';
+                }
+            } catch (error) {
+                resultDiv.textContent = `❌ 前端页面连接失败: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        // 页面加载时自动测试
+        window.onload = function() {
+            setTimeout(() => {
+                testAPI();
+                setTimeout(() => {
+                    testFrontend();
+                }, 1000);
+            }, 500);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录调试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .user-info {
+            background: #e6f7ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #1890ff;
+        }
+        .admin-info {
+            background: #f6ffed;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #52c41a;
+        }
+        .test-form {
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background: #1890ff;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #40a9ff;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+        .success {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            color: #389e0d;
+        }
+        .error {
+            background: #fff2f0;
+            border: 1px solid #ffccc7;
+            color: #cf1322;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 项目管理系统登录调试</h1>
+        
+        <h2>📋 可用账户信息</h2>
+        
+        <div class="admin-info">
+            <h3>🔑 管理员账户</h3>
+            <p><strong>邮箱:</strong> admin@example.com</p>
+            <p><strong>密码:</strong> admin123</p>
+            <p><strong>权限:</strong> 管理员 (可管理用户和所有项目)</p>
+        </div>
+        
+        <div class="user-info">
+            <h3>👤 普通用户账户</h3>
+            <p><strong>邮箱:</strong> li.zhaohong@huatec.com</p>
+            <p><strong>密码:</strong> 123456</p>
+            <p><strong>权限:</strong> 普通用户 (可查看和编辑项目)</p>
+        </div>
+        
+        <h2>🧪 登录测试</h2>
+        
+        <div class="test-form">
+            <h3>测试登录功能</h3>
+            <input type="email" id="email" placeholder="输入邮箱" value="li.zhaohong@huatec.com">
+            <input type="password" id="password" placeholder="输入密码" value="123456">
+            <button onclick="testLogin()">测试登录</button>
+            <button onclick="testAdminLogin()">测试管理员登录</button>
+        </div>
+        
+        <div id="result"></div>
+        
+        <h2>💡 常见问题解决</h2>
+        <ul>
+            <li><strong>邮箱格式错误:</strong> 确保输入完整的邮箱地址，包含@符号</li>
+            <li><strong>密码错误:</strong> 密码区分大小写，请检查输入</li>
+            <li><strong>网络错误:</strong> 确保本地开发服务器正在运行</li>
+            <li><strong>浏览器缓存:</strong> 尝试清除浏览器缓存或使用无痕模式</li>
+        </ul>
+        
+        <h2>🔗 快速链接</h2>
+        <p>
+            <a href="http://localhost:5173/login" target="_blank">打开登录页面</a> |
+            <a href="http://localhost:5173/" target="_blank">打开主页</a> |
+            <a href="http://localhost:3001/api/health" target="_blank">检查API状态</a>
+        </p>
+    </div>
+    
+    <script>
+        async function testLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                resultDiv.innerHTML = '🔄 正在测试登录...';
+                resultDiv.className = 'result';
+                
+                const response = await fetch('http://localhost:3001/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `✅ 登录成功!\n\n用户信息:\n${JSON.stringify(data.data.user, null, 2)}\n\nToken: ${data.data.token.substring(0, 50)}...`;
+                    resultDiv.className = 'result success';
+                } else {
+                    resultDiv.innerHTML = `❌ 登录失败:\n${data.message || data.error}`;
+                    resultDiv.className = 'result error';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `❌ 网络错误:\n${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+        
+        async function testAdminLogin() {
+            document.getElementById('email').value = 'admin@example.com';
+            document.getElementById('password').value = 'admin123';
+            await testLogin();
+        }
+    </script>
+</body>
+</html>
