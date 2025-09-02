@@ -59,7 +59,7 @@ check_prerequisites() {
     fi
     
     # 检查数据库容器是否运行
-    if ! docker ps --format "table {{.Names}}" | grep -q "postgres"; then
+    if ! docker ps --format "table {{.Names}}" | grep -q "projects_manager_db"; then
         log_error "PostgreSQL 容器未运行"
         exit 1
     fi
@@ -81,7 +81,7 @@ backup_database() {
     local db_backup_compressed="$BACKUP_DIR/db_backup_$DATE.sql.gz"
     
     # 获取数据库连接信息
-    local db_container=$(docker ps --format "table {{.Names}}" | grep postgres | head -1)
+    local db_container="projects_manager_db"
     
     if [ -z "$db_container" ]; then
         log_error "找不到 PostgreSQL 容器"
@@ -89,7 +89,7 @@ backup_database() {
     fi
     
     # 执行数据库备份
-    if docker exec "$db_container" pg_dump -U postgres projects_manager > "$db_backup_file"; then
+    if docker exec "$db_container" pg_dump -U username projects_manager > "$db_backup_file"; then
         # 压缩备份文件
         gzip "$db_backup_file"
         

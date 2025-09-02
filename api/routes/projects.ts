@@ -481,7 +481,7 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
 });
 
 // 检查项目名称是否重复
-router.post('/check-name', authenticateToken, async (req: AuthRequest, res) => {
+router.post('/check-name', async (req, res) => {
   try {
     const { name, excludeId } = req.body;
 

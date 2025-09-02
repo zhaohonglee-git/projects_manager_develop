@@ -11,6 +11,7 @@ import ProjectDetail from './pages/ProjectDetail';
 import ProjectProgressReport from './pages/ProjectProgressReport';
 import Profile from './pages/Profile';
 import DebugData from './pages/DebugData';
+import DebugApi from './pages/DebugApi';
 import UserManagement from './pages/UserManagement';
 import DataImport from './pages/DataImport';
 import './App.css';
@@ -65,6 +66,7 @@ function App() {
                     <Route path="/admin/users" element={<UserManagement />} />
                     <Route path="/admin/import" element={<DataImport />} />
                     <Route path="/debug" element={<DebugData />} />
+                    <Route path="/debug-api" element={<DebugApi />} />
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>
                 </Layout>

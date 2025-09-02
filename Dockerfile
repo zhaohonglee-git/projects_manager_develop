@@ -14,8 +14,11 @@ COPY src/ ./src/
 
 # 安装依赖并构建前端
 RUN npm config set registry https://registry.npmjs.org
-RUN npm install --production=false
-RUN npm run build
+RUN npm config set fetch-timeout 300000
+RUN npm config set fetch-retry-mintimeout 20000
+RUN npm config set fetch-retry-maxtimeout 120000
+RUN timeout 600 npm install --production=false || (echo "Frontend npm install timeout" && exit 1)
+RUN timeout 300 npm run build || (echo "Frontend build timeout" && exit 1)
 
 # 第二阶段：构建后端
 FROM node:20-alpine AS backend-builder
@@ -30,13 +33,16 @@ COPY prisma/ ./prisma/
 
 # 安装依赖
 RUN npm config set registry https://registry.npmmirror.com
-RUN npm ci --prefer-offline --no-audit
+RUN npm config set fetch-timeout 300000
+RUN npm config set fetch-retry-mintimeout 20000
+RUN npm config set fetch-retry-maxtimeout 120000
+RUN timeout 600 npm ci --prefer-offline --no-audit || (echo "Backend npm install timeout" && exit 1)
 
 # 生成 Prisma 客户端
-RUN npx prisma generate
+RUN timeout 180 npx prisma generate || (echo "Prisma generate timeout" && exit 1)
 
 # 编译 TypeScript
-RUN npx tsc -p tsconfig.server.json
+RUN timeout 180 npx tsc -p tsconfig.server.json || (echo "TypeScript compile timeout" && exit 1)
 
 # 第三阶段：生产环境
 FROM node:20-alpine AS production
@@ -54,7 +60,12 @@ RUN adduser -S nextjs -u 1001
 
 # 复制package.json和依赖
 COPY package*.json ./
-RUN npm config set registry https://registry.npmmirror.com && npm ci --omit=dev --prefer-offline --no-audit && npm cache clean --force
+RUN npm config set registry https://registry.npmmirror.com && \
+    npm config set fetch-timeout 300000 && \
+    npm config set fetch-retry-mintimeout 20000 && \
+    npm config set fetch-retry-maxtimeout 120000 && \
+    timeout 600 npm ci --omit=dev --prefer-offline --no-audit && \
+    npm cache clean --force
 
 # 复制构建好的前端文件
 COPY --from=frontend-builder /app/dist ./dist
