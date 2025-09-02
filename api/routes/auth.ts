@@ -20,8 +20,8 @@ const registerSchema = z.object({
 });
 
 const loginSchema = z.object({
-  email: z.string().email('Invalid email format'),
-  password: z.string().min(1, 'Password is required'),
+  username: z.string().min(3, '用户名至少3位'),
+  password: z.string().min(6, '密码至少6位'),
 });
 
 /**
@@ -105,17 +105,17 @@ router.post('/register', async (req: Request, res: Response) => {
 router.post('/login', async (req: Request, res: Response) => {
   try {
     const validatedData = loginSchema.parse(req.body);
-    const { email, password } = validatedData;
+    const { username, password } = validatedData;
 
     // 查找用户
     const user = await prisma.user.findUnique({
-      where: { email }
+      where: { username }
     });
 
     if (!user) {
       return res.status(401).json({ 
         success: false,
-        error: 'Invalid credentials' 
+        error: 'Invalid username or password' 
       });
     }
 

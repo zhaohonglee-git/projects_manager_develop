@@ -34,13 +34,13 @@ test.describe('项目编辑测试', () => {
       // 2. 填写登录信息
       console.log('步骤2: 填写登录信息');
       
-      // 查找邮箱输入框
-      const emailInput = page.locator('input[type="email"]').or(page.locator('input[placeholder*="邮箱"]')).or(page.locator('input[placeholder*="email"]')).first();
-      if (await emailInput.isVisible({ timeout: 10000 })) {
-        await emailInput.fill('li.zhaohong@huatec.com');
-        console.log('已填写邮箱');
+      // 查找用户名输入框
+      const usernameInput = page.locator('input[placeholder*="用户名"]').or(page.locator('input[placeholder*="username"]')).first();
+      if (await usernameInput.isVisible({ timeout: 10000 })) {
+        await usernameInput.fill('li.zhaohong');
+        console.log('已填写用户名');
       } else {
-        throw new Error('未找到邮箱输入框');
+        throw new Error('未找到用户名输入框');
       }
       
       // 查找密码输入框

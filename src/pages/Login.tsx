@@ -8,7 +8,7 @@ const { Title, Text } = Typography;
 const { TabPane } = Tabs;
 
 interface LoginFormData {
-  email: string;
+  username: string;
   password: string;
 }
 
@@ -31,7 +31,7 @@ const Login: React.FC = () => {
   const handleLogin = async (values: LoginFormData) => {
     try {
       setLoading(true);
-      await login(values.email, values.password);
+      await login(values.username, values.password);
       message.success('登录成功！');
       navigate(from, { replace: true });
     } catch (error: any) {
@@ -85,16 +85,16 @@ const Login: React.FC = () => {
               size="large"
             >
               <Form.Item
-                name="email"
-                label="邮箱"
+                name="username"
+                label="用户名"
                 rules={[
-                  { required: true, message: '请输入邮箱' },
-                  { type: 'email', message: '请输入有效的邮箱地址' },
+                  { required: true, message: '请输入用户名' },
+                  { min: 3, message: '用户名至少3位' },
                 ]}
               >
                 <Input 
-                  prefix={<MailOutlined />} 
-                  placeholder="请输入邮箱" 
+                  prefix={<UserOutlined />} 
+                  placeholder="请输入用户名" 
                 />
               </Form.Item>
 
