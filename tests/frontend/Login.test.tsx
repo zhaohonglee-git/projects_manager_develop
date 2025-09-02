@@ -128,16 +128,16 @@ describe('Login Component', () => {
       mockLogin.mockResolvedValue(undefined);
       renderLogin();
       
-      const emailInput = screen.getByPlaceholderText('请输入邮箱');
+      const usernameInput = screen.getByPlaceholderText('请输入用户名');
       const passwordInput = screen.getByPlaceholderText('请输入密码');
       const loginButton = screen.getByRole('button', { name: '登录' });
       
-      await user.type(emailInput, 'test@example.com');
+      await user.type(usernameInput, 'testuser');
       await user.type(passwordInput, 'password123');
       await user.click(loginButton);
       
       await waitFor(() => {
-        expect(mockLogin).toHaveBeenCalledWith('test@example.com', 'password123');
+        expect(mockLogin).toHaveBeenCalledWith('testuser', 'password123');
       });
     });
 
@@ -146,11 +146,11 @@ describe('Login Component', () => {
       mockLogin.mockResolvedValue(undefined);
       renderLogin();
       
-      const emailInput = screen.getByPlaceholderText('请输入邮箱');
+      const usernameInput = screen.getByPlaceholderText('请输入用户名');
       const passwordInput = screen.getByPlaceholderText('请输入密码');
       const loginButton = screen.getByRole('button', { name: '登录' });
       
-      await user.type(emailInput, 'test@example.com');
+      await user.type(usernameInput, 'testuser');
       await user.type(passwordInput, 'password123');
       await user.click(loginButton);
       
@@ -166,11 +166,11 @@ describe('Login Component', () => {
       mockLogin.mockRejectedValue(new Error(errorMessage));
       renderLogin();
       
-      const emailInput = screen.getByPlaceholderText('请输入邮箱');
+      const usernameInput = screen.getByPlaceholderText('请输入用户名');
       const passwordInput = screen.getByPlaceholderText('请输入密码');
       const loginButton = screen.getByRole('button', { name: '登录' });
       
-      await user.type(emailInput, 'test@example.com');
+      await user.type(usernameInput, 'testuser');
       await user.type(passwordInput, 'wrongpassword');
       await user.click(loginButton);
       

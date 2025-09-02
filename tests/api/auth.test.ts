@@ -135,7 +135,7 @@ describe('Authentication API', () => {
 
   describe('POST /api/auth/login', () => {
     const loginData = {
-      email: 'admin@example.com',
+      username: 'admin',
       password: 'admin123',
     };
 
@@ -143,8 +143,8 @@ describe('Authentication API', () => {
       const hashedPassword = await bcrypt.hash(loginData.password, 12);
       const mockUser = {
         id: '1',
-        email: loginData.email,
-        username: 'admin',
+        email: 'admin@example.com',
+        username: loginData.username,
         password: hashedPassword,
         role: UserRole.ADMIN,
         name: 'Admin User',
@@ -162,7 +162,7 @@ describe('Authentication API', () => {
         success: true,
         data: {
           user: expect.objectContaining({
-            email: loginData.email,
+            username: loginData.username,
             role: UserRole.ADMIN,
           }),
           token: expect.any(String),
@@ -191,7 +191,8 @@ describe('Authentication API', () => {
     it('should return error for invalid password', async () => {
       const mockUser = {
         id: '1',
-        email: loginData.email,
+        email: 'admin@example.com',
+        username: loginData.username,
         password: await bcrypt.hash('wrongpassword', 12),
         role: UserRole.USER,
       };
@@ -209,10 +210,10 @@ describe('Authentication API', () => {
       });
     });
 
-    it('should return validation error for invalid email format', async () => {
+    it('should return validation error for invalid username format', async () => {
       const response = await request(app)
         .post('/api/auth/login')
-        .send({ email: 'invalid-email', password: 'password' })
+        .send({ username: '', password: 'password' })
         .expect(400);
 
       expect(response.body).toMatchObject({
