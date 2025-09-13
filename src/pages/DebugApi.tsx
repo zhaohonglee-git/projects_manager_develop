@@ -135,7 +135,6 @@ const DebugApi: React.FC = () => {
               message="错误信息"
               description={result.error}
               type="error"
-              size="small"
             />
           )}
           
@@ -148,7 +147,6 @@ const DebugApi: React.FC = () => {
                 </pre>
               }
               type="success"
-              size="small"
             />
           )}
         </Space>
