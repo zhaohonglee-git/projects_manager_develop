@@ -163,7 +163,7 @@ out
 
 # Nuxt.js build / generate output
 .nuxt
-dist
+# dist
 
 # Gatsby files
 .cache/
@@ -231,7 +231,7 @@ scripts/
 *.js.map
 
 # Build artifacts
-dist/
+# dist/
 build/
 out/
 
