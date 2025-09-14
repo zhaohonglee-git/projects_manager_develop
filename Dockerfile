@@ -66,7 +66,7 @@ COPY package*.json ./
 RUN npm ci --only=production && npm cache clean --force
 
 # 复制构建后的前端文件
-COPY --from=frontend-builder /app/dist ./dist
+COPY --from=frontend-builder /app/dist ./public
 
 # 复制构建后的后端文件
 COPY --from=backend-builder /app/dist ./dist

@@ -99,7 +99,7 @@ services:
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - ./ssl:/etc/nginx/ssl:ro
       - ./logs/nginx:/var/log/nginx
-      - ./dist:/usr/share/nginx/html:ro
+      - ./public:/usr/share/nginx/html:ro
     depends_on:
       - app
     networks:
