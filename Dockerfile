@@ -69,7 +69,7 @@ RUN npm ci --only=production && npm cache clean --force
 COPY --from=frontend-builder /app/dist ./dist
 
 # 复制构建后的后端文件
-COPY --from=backend-builder /app/api ./api
+COPY --from=backend-builder /app/dist ./dist
 COPY --from=backend-builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=backend-builder /app/node_modules/@prisma ./node_modules/@prisma
 
