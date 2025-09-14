@@ -20,7 +20,7 @@ COPY public/ ./public/
 COPY index.html ./
 
 # 构建前端
-RUN npm run build
+RUN npm run build && ls -la dist-frontend/
 
 # 阶段 2: 构建后端
 FROM node:20-alpine AS backend-builder
@@ -65,10 +65,10 @@ COPY package*.json ./
 # 只安装生产依赖
 RUN npm ci --only=production && npm cache clean --force
 
-# 复制构建后的前端文件
-COPY --from=frontend-builder /app/dist ./public
+# 复制构建后的前端文件到public目录
+COPY --from=frontend-builder /app/dist-frontend ./public
 
-# 复制构建后的后端文件
+# 复制构建后的后端文件到dist目录
 COPY --from=backend-builder /app/dist ./dist
 COPY --from=backend-builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=backend-builder /app/node_modules/@prisma ./node_modules/@prisma
