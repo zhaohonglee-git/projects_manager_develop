@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试项目创建功能</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+        .info { color: #17a2b8; }
+        .warning { color: #ffc107; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        .log-container {
+            max-height: 300px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>生产环境项目创建功能测试</h1>
+        
+        <div class="test-section">
+            <h3>1. 检查认证状态</h3>
+            <button onclick="checkAuth()">检查认证</button>
+            <div id="auth-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>2. 测试项目名称验证API</h3>
+            <button onclick="testCheckNameAPI()">测试名称验证</button>
+            <div id="check-name-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>3. 测试项目创建</h3>
+            <button onclick="testCreateProject()">创建测试项目</button>
+            <div id="create-project-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>4. 网络延迟模拟测试</h3>
+            <button onclick="testWithDelay()">模拟网络延迟</button>
+            <div id="delay-test-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>5. 实时日志</h3>
+            <button onclick="clearLogs()">清空日志</button>
+            <div id="logs" class="log-container"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://172.16.161.250:8888/api';
+        
+        function log(message, type = 'info') {
+            const logs = document.getElementById('logs');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = type;
+            logEntry.innerHTML = `[${timestamp}] ${message}`;
+            logs.appendChild(logEntry);
+            logs.scrollTop = logs.scrollHeight;
+        }
+
+        function clearLogs() {
+            document.getElementById('logs').innerHTML = '';
+        }
+
+        async function checkAuth() {
+            const result = document.getElementById('auth-result');
+            result.innerHTML = '<div class="info">检查认证状态...</div>';
+            
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    result.innerHTML = '<div class="error">❌ 未找到认证token，请先登录</div>';
+                    log('认证检查失败：未找到token', 'error');
+                    return false;
+                }
+
+                const response = await fetch(`${API_BASE}/auth/me`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    result.innerHTML = `<div class="success">✅ 认证成功</div><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                    log('认证检查成功', 'success');
+                    return true;
+                } else {
+                    result.innerHTML = `<div class="error">❌ 认证失败: ${response.status}</div>`;
+                    log(`认证检查失败: ${response.status}`, 'error');
+                    return false;
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ 网络错误: ${error.message}</div>`;
+                log(`认证检查网络错误: ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        async function testCheckNameAPI() {
+            const result = document.getElementById('check-name-result');
+            result.innerHTML = '<div class="info">测试项目名称验证API...</div>';
+            
+            try {
+                const token = localStorage.getItem('token');
+                const testName = `测试项目_${Date.now()}`;
+                
+                log(`开始测试项目名称验证: ${testName}`, 'info');
+                
+                const startTime = Date.now();
+                const response = await fetch(`${API_BASE}/projects/check-name`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        name: testName
+                    })
+                });
+                const endTime = Date.now();
+                const duration = endTime - startTime;
+
+                if (response.ok) {
+                    const data = await response.json();
+                    result.innerHTML = `
+                        <div class="success">✅ API调用成功 (${duration}ms)</div>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                    log(`名称验证API成功，耗时: ${duration}ms`, 'success');
+                } else {
+                    result.innerHTML = `<div class="error">❌ API调用失败: ${response.status}</div>`;
+                    log(`名称验证API失败: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ 网络错误: ${error.message}</div>`;
+                log(`名称验证API网络错误: ${error.message}`, 'error');
+            }
+        }
+
+        async function testCreateProject() {
+            const result = document.getElementById('create-project-result');
+            result.innerHTML = '<div class="info">测试项目创建...</div>';
+            
+            try {
+                const token = localStorage.getItem('token');
+                const testProject = {
+                    name: `优化测试项目_${Date.now()}`,
+                    description: '这是一个测试优化后的异步验证器的项目',
+                    budget: 100,
+                    projectIntro: '测试项目简介',
+                    status: 'LV2',
+                    priority: 'MEDIUM',
+                    category: 'ACTIVE'
+                };
+                
+                log(`开始创建项目: ${testProject.name}`, 'info');
+                
+                const startTime = Date.now();
+                const response = await fetch(`${API_BASE}/projects`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(testProject)
+                });
+                const endTime = Date.now();
+                const duration = endTime - startTime;
+
+                if (response.ok) {
+                    const data = await response.json();
+                    result.innerHTML = `
+                        <div class="success">✅ 项目创建成功 (${duration}ms)</div>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                    log(`项目创建成功，耗时: ${duration}ms`, 'success');
+                } else {
+                    const errorData = await response.json();
+                    result.innerHTML = `
+                        <div class="error">❌ 项目创建失败: ${response.status}</div>
+                        <pre>${JSON.stringify(errorData, null, 2)}</pre>
+                    `;
+                    log(`项目创建失败: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ 网络错误: ${error.message}</div>`;
+                log(`项目创建网络错误: ${error.message}`, 'error');
+            }
+        }
+
+        async function testWithDelay() {
+            const result = document.getElementById('delay-test-result');
+            result.innerHTML = '<div class="info">模拟网络延迟测试...</div>';
+            
+            try {
+                const token = localStorage.getItem('token');
+                const testName = `延迟测试项目_${Date.now()}`;
+                
+                log('开始模拟网络延迟测试', 'info');
+                
+                // 模拟网络延迟的fetch函数
+                const fetchWithTimeout = async (url, options, timeout = 3000) => {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), timeout);
+                    
+                    try {
+                        const response = await fetch(url, {
+                            ...options,
+                            signal: controller.signal,
+                        });
+                        clearTimeout(timeoutId);
+                        return response;
+                    } catch (error) {
+                        clearTimeout(timeoutId);
+                        throw error;
+                    }
+                };
+
+                // 测试超时情况
+                const maxRetries = 2;
+                let lastError = null;
+
+                for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                    try {
+                        log(`尝试第 ${attempt + 1} 次请求`, 'info');
+                        
+                        const startTime = Date.now();
+                        const response = await fetchWithTimeout(`${API_BASE}/projects/check-name`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({
+                                name: testName
+                            })
+                        }, 3000); // 3秒超时
+                        
+                        const endTime = Date.now();
+                        const duration = endTime - startTime;
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            result.innerHTML = `
+                                <div class="success">✅ 延迟测试成功 (${duration}ms, 尝试${attempt + 1}次)</div>
+                                <pre>${JSON.stringify(data, null, 2)}</pre>
+                            `;
+                            log(`延迟测试成功，耗时: ${duration}ms，尝试${attempt + 1}次`, 'success');
+                            return;
+                        } else {
+                            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                        }
+                    } catch (error) {
+                        lastError = error;
+                        log(`第 ${attempt + 1} 次尝试失败: ${error.message}`, 'warning');
+                        
+                        if (attempt === maxRetries) {
+                            if (error.name === 'AbortError') {
+                                result.innerHTML = `
+                                    <div class="warning">⚠️ 请求超时，但按优化逻辑应该允许提交</div>
+                                    <div class="info">这是预期行为：网络超时时不阻止表单提交</div>
+                                `;
+                                log('请求超时，按优化逻辑允许提交', 'warning');
+                            } else {
+                                result.innerHTML = `
+                                    <div class="error">❌ 所有重试都失败了: ${error.message}</div>
+                                `;
+                                log(`所有重试都失败: ${error.message}`, 'error');
+                            }
+                            return;
+                        }
+                        
+                        // 重试前等待
+                        await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
+                    }
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ 测试异常: ${error.message}</div>`;
+                log(`延迟测试异常: ${error.message}`, 'error');
+            }
+        }
+
+        // 页面加载时自动检查认证
+        window.onload = function() {
+            log('页面加载完成，开始测试', 'info');
+            checkAuth();
+        };
+    </script>
+</body>
+</html>

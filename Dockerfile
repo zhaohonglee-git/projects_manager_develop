@@ -19,6 +19,10 @@ COPY src/ ./src/
 COPY public/ ./public/
 COPY index.html ./
 
+# 设置构建参数
+ARG VITE_API_URL=/api
+ENV VITE_API_URL=${VITE_API_URL}
+
 # 构建前端
 RUN npm run build && ls -la dist-frontend/
 

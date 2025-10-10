@@ -292,11 +292,29 @@ router.get('/:id', authenticateToken, async (req: AuthRequest, res) => {
 // 创建项目
 router.post('/', authenticateToken, async (req: AuthRequest, res) => {
   try {
+    console.log('=== 后端 API 项目创建开始 ===');
+    console.log('1. 原始请求体:', JSON.stringify(req.body, null, 2));
+    console.log('2. req.body.name 详细信息:');
+    console.log('   - req.body.name:', req.body.name);
+    console.log('   - typeof req.body.name:', typeof req.body.name);
+    console.log('   - req.body.name length:', req.body.name?.length);
+    console.log('   - req.body.name trimmed:', req.body.name?.trim());
+    
+    console.log('3. 开始数据验证...');
     const validatedData = createProjectSchema.parse(req.body);
+    console.log('4. 验证通过，验证后的数据:', JSON.stringify(validatedData, null, 2));
+    
     const { startDate, endDate, name, ...projectData } = validatedData;
+    console.log('5. 解构后的数据:');
+    console.log('   - name:', name);
+    console.log('   - typeof name:', typeof name);
+    console.log('   - name length:', name?.length);
+    console.log('   - name trimmed:', name?.trim());
+    console.log('   - projectData keys:', Object.keys(projectData));
 
     // 检查项目名称是否重复
     if (name) {
+      console.log('6. 检查项目名称重复...');
       const existingProject = await prisma.project.findFirst({
         where: {
           name: name.trim(),
@@ -304,25 +322,35 @@ router.post('/', authenticateToken, async (req: AuthRequest, res) => {
       });
 
       if (existingProject) {
+        console.log('7. 发现重复项目名称:', existingProject.name);
         return res.status(400).json({
           error: '项目名称已存在，请核实后重新输入',
           code: 'DUPLICATE_NAME'
         });
       }
+      console.log('8. 项目名称检查通过，无重复');
+    } else {
+      console.log('6. 警告：项目名称为空或未定义');
     }
 
     const { projectManagerId, marketStaff, firstStageTeam, secondStageTeam, thirdStageTeam, ...restProjectData } = projectData;
     
+    console.log('9. 准备创建项目，最终数据:');
+    const createData = {
+      ...restProjectData,
+      name,
+      startDate: startDate ? new Date(startDate) : null,
+      endDate: endDate ? new Date(endDate) : null,
+      owner: { connect: { id: req.user!.id } },
+      ...(projectManagerId && { projectManager: { connect: { id: projectManagerId } } }),
+      ...(marketStaff && { marketStaff }),
+    };
+    console.log('   - createData:', JSON.stringify(createData, null, 2));
+    console.log('   - createData.name:', createData.name);
+    
+    console.log('10. 调用 Prisma 创建项目...');
     const project = await prisma.project.create({
-      data: {
-        ...restProjectData,
-        name,
-        startDate: startDate ? new Date(startDate) : null,
-        endDate: endDate ? new Date(endDate) : null,
-        owner: { connect: { id: req.user!.id } },
-        ...(projectManagerId && { projectManager: { connect: { id: projectManagerId } } }),
-        ...(marketStaff && { marketStaff }),
-      },
+      data: createData,
       include: {
         owner: {
           select: {
@@ -341,13 +369,29 @@ router.post('/', authenticateToken, async (req: AuthRequest, res) => {
       }
     });
 
-    res.status(201).json({
+    console.log('11. 项目创建成功:');
+    console.log('   - project.id:', project.id);
+    console.log('   - project.name:', project.name);
+    console.log('   - 完整项目数据:', JSON.stringify(project, null, 2));
+
+    const responseData = {
       success: true,
       message: 'Project created successfully',
       data: project
-    });
+    };
+    
+    console.log('12. 准备返回响应:', JSON.stringify(responseData, null, 2));
+    console.log('=== 后端 API 项目创建成功结束 ===');
+
+    res.status(201).json(responseData);
   } catch (error: any) {
+    console.error('=== 后端 API 项目创建错误 ===');
+    console.error('错误类型:', error.constructor.name);
+    console.error('错误消息:', error.message);
+    console.error('错误堆栈:', error.stack);
+    
     if (error instanceof z.ZodError) {
+      console.error('Zod 验证错误详情:', JSON.stringify(error.issues, null, 2));
       return res.status(400).json({
         error: 'Validation failed',
         details: error.issues

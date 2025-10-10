@@ -50,6 +50,7 @@ services:
       dockerfile: Dockerfile
       args:
         BUILDKIT_INLINE_CACHE: 1
+        VITE_API_URL: ${VITE_API_URL:-/api}
       target: production
     container_name: projects_manager_app
     restart: unless-stopped
