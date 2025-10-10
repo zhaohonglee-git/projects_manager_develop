@@ -91,12 +91,29 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
 
   createProject: async (data: CreateProjectRequest) => {
     try {
+      console.log('=== ProjectStore createProject 开始 ===');
+      console.log('1. 接收到的数据:', JSON.stringify(data, null, 2));
+      console.log('2. data.name 详细信息:');
+      console.log('   - data.name:', data.name);
+      console.log('   - typeof data.name:', typeof data.name);
+      console.log('   - data.name length:', data.name?.length);
+      console.log('   - data.name trimmed:', data.name?.trim());
+      
       set({ isLoading: true });
+      
+      console.log('3. 准备发送 API 请求到 /projects');
+      console.log('4. API 请求数据:', JSON.stringify(data, null, 2));
       
       const response = await api.post('/projects', data);
       
+      console.log('5. API 响应状态:', response.status);
+      console.log('6. API 响应数据:', JSON.stringify(response.data, null, 2));
+      
       if (response.data.success) {
         const newProject = response.data.data;
+        
+        console.log('7. 创建成功，新项目数据:', JSON.stringify(newProject, null, 2));
+        console.log('8. 新项目名称:', newProject.name);
         
         // 更新项目列表
         set((state) => ({
@@ -104,11 +121,20 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
           isLoading: false,
         }));
         
+        console.log('9. 项目列表已更新');
+        console.log('=== ProjectStore createProject 成功结束 ===');
         return newProject;
       } else {
+        console.error('10. API 返回失败:', response.data.message);
         throw new Error(response.data.message || '创建项目失败');
       }
     } catch (error: any) {
+      console.error('=== ProjectStore createProject 错误 ===');
+      console.error('错误详情:', error);
+      console.error('错误消息:', error.message);
+      console.error('响应数据:', error.response?.data);
+      console.error('响应状态:', error.response?.status);
+      
       set({ isLoading: false });
       throw new Error(error.response?.data?.error || error.message || '创建项目失败');
     }

@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>详细调试项目创建功能</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+        .info { color: #17a2b8; }
+        .warning { color: #ffc107; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .log-container {
+            max-height: 400px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .form-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .form-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 10px;
+        }
+        .network-info {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .step-indicator {
+            background: #007bff;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 详细调试项目创建功能</h1>
+        <p>这个页面将详细监控和分析项目创建过程中的每一个步骤</p>
+    </div>
+
+    <div class="container">
+        <h2>📊 环境信息检查</h2>
+        <button onclick="checkEnvironment()">检查环境信息</button>
+        <div id="env-info"></div>
+    </div>
+
+    <div class="container">
+        <h2>🔐 认证状态详细检查</h2>
+        <button onclick="detailedAuthCheck()">详细认证检查</button>
+        <div id="auth-details"></div>
+    </div>
+
+    <div class="container">
+        <h2>🌐 网络连接测试</h2>
+        <button onclick="networkTest()">网络连接测试</button>
+        <div id="network-test"></div>
+    </div>
+
+    <div class="container">
+        <h2>📝 模拟项目表单创建</h2>
+        <div class="form-container">
+            <div class="form-section">
+                <h3>项目基本信息</h3>
+                <label>项目名称 *</label>
+                <input type="text" id="projectName" placeholder="输入项目名称" oninput="onNameChange()">
+                <div id="name-validation-status"></div>
+                
+                <label>项目描述</label>
+                <textarea id="projectDescription" placeholder="项目描述" rows="3"></textarea>
+                
+                <label>项目预算</label>
+                <input type="number" id="projectBudget" placeholder="预算金额" value="100">
+                
+                <label>项目状态</label>
+                <select id="projectStatus">
+                    <option value="LV1">LV1</option>
+                    <option value="LV2" selected>LV2</option>
+                    <option value="LV3">LV3</option>
+                </select>
+                
+                <label>优先级</label>
+                <select id="projectPriority">
+                    <option value="LOW">低</option>
+                    <option value="MEDIUM" selected>中</option>
+                    <option value="HIGH">高</option>
+                </select>
+                
+                <label>项目分类</label>
+                <select id="projectCategory">
+                    <option value="ACTIVE" selected>活跃</option>
+                    <option value="INACTIVE">非活跃</option>
+                </select>
+            </div>
+            
+            <div class="form-section">
+                <h3>实时验证状态</h3>
+                <div id="validation-status">
+                    <p>等待输入项目名称...</p>
+                </div>
+                
+                <h3>操作按钮</h3>
+                <button onclick="manualNameCheck()" id="checkNameBtn">手动检查名称</button>
+                <button onclick="createProject()" id="createBtn" disabled>创建项目</button>
+                <button onclick="clearForm()">清空表单</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>📋 详细日志</h2>
+        <button onclick="clearLogs()">清空日志</button>
+        <button onclick="exportLogs()">导出日志</button>
+        <div id="logs" class="log-container"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://172.16.161.250:8888/api';
+        let validationTimeout = null;
+        let isNameValid = false;
+        
+        function log(message, type = 'info', details = null) {
+            const logs = document.getElementById('logs');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = type;
+            
+            let logContent = `[${timestamp}] ${message}`;
+            if (details) {
+                logContent += `\n${JSON.stringify(details, null, 2)}`;
+            }
+            
+            logEntry.innerHTML = `<pre>${logContent}</pre>`;
+            logs.appendChild(logEntry);
+            logs.scrollTop = logs.scrollHeight;
+        }
+
+        function clearLogs() {
+            document.getElementById('logs').innerHTML = '';
+        }
+
+        function exportLogs() {
+            const logs = document.getElementById('logs').innerText;
+            const blob = new Blob([logs], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `debug-logs-${new Date().toISOString().slice(0,19).replace(/:/g,'-')}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        async function checkEnvironment() {
+            const result = document.getElementById('env-info');
+            result.innerHTML = '<div class="info">检查环境信息...</div>';
+            
+            try {
+                const envInfo = {
+                    userAgent: navigator.userAgent,
+                    language: navigator.language,
+                    platform: navigator.platform,
+                    cookieEnabled: navigator.cookieEnabled,
+                    onLine: navigator.onLine,
+                    localStorage: typeof(Storage) !== "undefined",
+                    currentURL: window.location.href,
+                    referrer: document.referrer,
+                    timestamp: new Date().toISOString()
+                };
+                
+                result.innerHTML = `
+                    <div class="success">✅ 环境信息收集完成</div>
+                    <pre>${JSON.stringify(envInfo, null, 2)}</pre>
+                `;
+                
+                log('环境信息检查完成', 'success', envInfo);
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ 环境检查失败: ${error.message}</div>`;
+                log('环境检查失败', 'error', { error: error.message });
+            }
+        }
+
+        async function detailedAuthCheck() {
+            const result = document.getElementById('auth-details');
+            result.innerHTML = '<div class="info">详细检查认证状态...</div>';
+            
+            try {
+                const token = localStorage.getItem('token');
+                const authDetails = {
+                    hasToken: !!token,
+                    tokenLength: token ? token.length : 0,
+                    tokenPrefix: token ? token.substring(0, 20) + '...' : null,
+                    localStorage: Object.keys(localStorage),
+                    sessionStorage: Object.keys(sessionStorage)
+                };
+                
+                log('认证详情收集', 'info', authDetails);
+                
+                if (!token) {
+                    result.innerHTML = '<div class="error">❌ 未找到认证token</div>';
+                    return false;
+                }
+
+                // 测试认证接口
+                const response = await fetch(`${API_BASE}/auth/me`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const responseDetails = {
+                    status: response.status,
+                    statusText: response.statusText,
+                    headers: Object.fromEntries(response.headers.entries()),
+                    ok: response.ok
+                };
+
+                log('认证API响应详情', 'info', responseDetails);
+
+                if (response.ok) {
+                    const userData = await response.json();
+                    result.innerHTML = `
+                        <div class="success">✅ 认证成功</div>
+                        <div class="network-info">
+                            <strong>响应状态:</strong> ${response.status}<br>
+                            <strong>用户信息:</strong> ${userData.username} (${userData.role})
+                        </div>
+                        <pre>${JSON.stringify(userData, null, 2)}</pre>
+                    `;
+                    log('认证成功', 'success', userData);
+                    return true;
+                } else {
+                    result.innerHTML = `<div class="error">❌ 认证失败: ${response.status}</div>`;
+                    log('认证失败', 'error', responseDetails);
+                    return false;
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ 认证检查异常: ${error.message}</div>`;
+                log('认证检查异常', 'error', { error: error.message, stack: error.stack });
+                return false;
+            }
+        }
+
+        async function networkTest() {
+            const result = document.getElementById('network-test');
+            result.innerHTML = '<div class="info">测试网络连接...</div>';
+            
+            const endpoints = [
+                '/api/health',
+                '/api/auth/me',
+                '/api/projects/check-name',
+                '/api/projects'
+            ];
+            
+            const results = [];
+            
+            for (const endpoint of endpoints) {
+                try {
+                    const startTime = performance.now();
+                    const response = await fetch(`${API_BASE}${endpoint}`, {
+                        method: endpoint === '/api/projects/check-name' ? 'POST' : 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        },
+                        body: endpoint === '/api/projects/check-name' ? 
+                            JSON.stringify({ name: 'test-connection' }) : undefined
+                    });
+                    const endTime = performance.now();
+                    const duration = Math.round(endTime - startTime);
+                    
+                    results.push({
+                        endpoint,
+                        status: response.status,
+                        ok: response.ok,
+                        duration: `${duration}ms`,
+                        headers: Object.fromEntries(response.headers.entries())
+                    });
+                    
+                    log(`网络测试 ${endpoint}`, response.ok ? 'success' : 'warning', {
+                        status: response.status,
+                        duration: `${duration}ms`
+                    });
+                } catch (error) {
+                    results.push({
+                        endpoint,
+                        error: error.message,
+                        duration: 'timeout/error'
+                    });
+                    
+                    log(`网络测试失败 ${endpoint}`, 'error', { error: error.message });
+                }
+            }
+            
+            result.innerHTML = `
+                <div class="success">✅ 网络测试完成</div>
+                <pre>${JSON.stringify(results, null, 2)}</pre>
+            `;
+        }
+
+        async function onNameChange() {
+            const nameInput = document.getElementById('projectName');
+            const statusDiv = document.getElementById('name-validation-status');
+            const validationDiv = document.getElementById('validation-status');
+            const createBtn = document.getElementById('createBtn');
+            
+            const name = nameInput.value.trim();
+            
+            // 清除之前的超时
+            if (validationTimeout) {
+                clearTimeout(validationTimeout);
+            }
+            
+            if (!name) {
+                statusDiv.innerHTML = '';
+                validationDiv.innerHTML = '<p>等待输入项目名称...</p>';
+                createBtn.disabled = true;
+                isNameValid = false;
+                return;
+            }
+            
+            statusDiv.innerHTML = '<div class="info">⏳ 验证中...</div>';
+            validationDiv.innerHTML = '<p class="info">正在验证项目名称...</p>';
+            
+            // 设置延迟验证
+            validationTimeout = setTimeout(async () => {
+                await validateProjectName(name);
+            }, 500);
+        }
+
+        async function validateProjectName(name) {
+            const statusDiv = document.getElementById('name-validation-status');
+            const validationDiv = document.getElementById('validation-status');
+            const createBtn = document.getElementById('createBtn');
+            
+            try {
+                log(`开始验证项目名称: ${name}`, 'info');
+                
+                const token = localStorage.getItem('token');
+                const headers = {
+                    'Content-Type': 'application/json'
+                };
+                
+                if (token) {
+                    headers['Authorization'] = `Bearer ${token}`;
+                }
+                
+                log('验证请求头', 'info', headers);
+                
+                const requestBody = { name: name.trim() };
+                log('验证请求体', 'info', requestBody);
+                
+                const startTime = performance.now();
+                const response = await fetch(`${API_BASE}/projects/check-name`, {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify(requestBody)
+                });
+                const endTime = performance.now();
+                const duration = Math.round(endTime - startTime);
+                
+                const responseInfo = {
+                    status: response.status,
+                    statusText: response.statusText,
+                    ok: response.ok,
+                    duration: `${duration}ms`,
+                    headers: Object.fromEntries(response.headers.entries())
+                };
+                
+                log('验证响应信息', 'info', responseInfo);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log('验证响应数据', 'info', data);
+                    
+                    if (data.isDuplicate) {
+                        statusDiv.innerHTML = '<div class="error">❌ 项目名称已存在</div>';
+                        validationDiv.innerHTML = `<p class="error">项目名称重复: ${data.message}</p>`;
+                        createBtn.disabled = true;
+                        isNameValid = false;
+                        log('项目名称重复', 'warning', data);
+                    } else {
+                        statusDiv.innerHTML = '<div class="success">✅ 项目名称可用</div>';
+                        validationDiv.innerHTML = `<p class="success">项目名称验证通过 (${duration}ms)</p>`;
+                        createBtn.disabled = false;
+                        isNameValid = true;
+                        log('项目名称验证通过', 'success', data);
+                    }
+                } else {
+                    const errorText = await response.text();
+                    statusDiv.innerHTML = `<div class="error">❌ 验证失败: ${response.status}</div>`;
+                    validationDiv.innerHTML = `<p class="error">验证请求失败: ${response.status} ${response.statusText}</p>`;
+                    createBtn.disabled = true;
+                    isNameValid = false;
+                    log('验证请求失败', 'error', { ...responseInfo, errorText });
+                }
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="error">❌ 网络错误: ${error.message}</div>`;
+                validationDiv.innerHTML = `<p class="error">网络错误: ${error.message}</p>`;
+                createBtn.disabled = true;
+                isNameValid = false;
+                log('验证网络错误', 'error', { error: error.message, stack: error.stack });
+            }
+        }
+
+        async function manualNameCheck() {
+            const name = document.getElementById('projectName').value.trim();
+            if (!name) {
+                alert('请先输入项目名称');
+                return;
+            }
+            await validateProjectName(name);
+        }
+
+        async function createProject() {
+            if (!isNameValid) {
+                alert('请先验证项目名称');
+                return;
+            }
+            
+            const projectData = {
+                name: document.getElementById('projectName').value.trim(),
+                description: document.getElementById('projectDescription').value.trim(),
+                budget: parseInt(document.getElementById('projectBudget').value) || 100,
+                status: document.getElementById('projectStatus').value,
+                priority: document.getElementById('projectPriority').value,
+                category: document.getElementById('projectCategory').value,
+                projectIntro: '通过详细调试页面创建的测试项目'
+            };
+            
+            log('开始创建项目', 'info', projectData);
+            
+            try {
+                const token = localStorage.getItem('token');
+                const headers = {
+                    'Content-Type': 'application/json'
+                };
+                
+                if (token) {
+                    headers['Authorization'] = `Bearer ${token}`;
+                }
+                
+                const startTime = performance.now();
+                const response = await fetch(`${API_BASE}/projects`, {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify(projectData)
+                });
+                const endTime = performance.now();
+                const duration = Math.round(endTime - startTime);
+                
+                const responseInfo = {
+                    status: response.status,
+                    statusText: response.statusText,
+                    ok: response.ok,
+                    duration: `${duration}ms`,
+                    headers: Object.fromEntries(response.headers.entries())
+                };
+                
+                log('创建项目响应', 'info', responseInfo);
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    alert(`✅ 项目创建成功！\n项目ID: ${result.id}\n耗时: ${duration}ms`);
+                    log('项目创建成功', 'success', result);
+                    clearForm();
+                } else {
+                    const errorData = await response.json();
+                    alert(`❌ 项目创建失败: ${response.status} ${response.statusText}`);
+                    log('项目创建失败', 'error', { ...responseInfo, errorData });
+                }
+            } catch (error) {
+                alert(`❌ 创建项目时发生错误: ${error.message}`);
+                log('创建项目异常', 'error', { error: error.message, stack: error.stack });
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('projectName').value = '';
+            document.getElementById('projectDescription').value = '';
+            document.getElementById('projectBudget').value = '100';
+            document.getElementById('projectStatus').value = 'LV2';
+            document.getElementById('projectPriority').value = 'MEDIUM';
+            document.getElementById('projectCategory').value = 'ACTIVE';
+            document.getElementById('name-validation-status').innerHTML = '';
+            document.getElementById('validation-status').innerHTML = '<p>等待输入项目名称...</p>';
+            document.getElementById('createBtn').disabled = true;
+            isNameValid = false;
+            
+            if (validationTimeout) {
+                clearTimeout(validationTimeout);
+            }
+        }
+
+        // 页面加载时自动检查环境
+        window.onload = function() {
+            log('页面加载完成，开始详细调试', 'info');
+            checkEnvironment();
+            detailedAuthCheck();
+        };
+    </script>
+</body>
+</html>

@@ -85,44 +85,81 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
 
   const handleSubmit = async (values: any) => {
     try {
+      console.log('=== 表单提交开始 ===');
+      console.log('1. 原始表单数据 values:', JSON.stringify(values, null, 2));
       
       // 检查表单验证状态
       try {
         await form.validateFields();
+        console.log('2. 表单验证通过');
       } catch (validationError) {
-        message.error('请检查表单填写是否正确');
+        console.error('表单验证失败:', validationError);
+        message.error('表单校验不通过');
         return;
       }
       
+      // 提取日期范围，保留其他所有字段
       const { dateRange, ...otherValues } = values;
       
-
+      console.log('3. 解构后的数据:');
+      console.log('   - dateRange:', dateRange);
+      console.log('   - otherValues:', JSON.stringify(otherValues, null, 2));
+      console.log('   - otherValues.name:', otherValues.name);
+      console.log('   - typeof otherValues.name:', typeof otherValues.name);
+      console.log('   - otherValues.name length:', otherValues.name?.length);
       
+      // 构建最终提交数据 - 确保name字段不被覆盖
       const formData = {
+        // 首先设置所有原始字段（除了dateRange）
         ...otherValues,
+        // 然后处理日期字段
         startDate: dateRange?.[0]?.format('YYYY-MM-DD'),
         endDate: dateRange?.[1]?.format('YYYY-MM-DD'),
-        // 转换金额字段
-        budget: values.budget ? Number(values.budget) : undefined,
-        contractAmount: values.contractAmount ? Number(values.contractAmount) : undefined,
-        materialCost: values.materialCost ? Number(values.materialCost) : undefined,
-        deliveryCost: values.deliveryCost ? Number(values.deliveryCost) : undefined,
-        grossProfit: values.grossProfit ? Number(values.grossProfit) : undefined,
-        grossProfitMargin: values.grossProfitMargin ? Number(values.grossProfitMargin) : undefined,
+        // 最后处理需要转换的数值字段，但要确保不覆盖name字段
+        ...(values.budget !== undefined && { budget: Number(values.budget) }),
+        ...(values.contractAmount !== undefined && { contractAmount: Number(values.contractAmount) }),
+        ...(values.materialCost !== undefined && { materialCost: Number(values.materialCost) }),
+        ...(values.deliveryCost !== undefined && { deliveryCost: Number(values.deliveryCost) }),
+        ...(values.grossProfit !== undefined && { grossProfit: Number(values.grossProfit) }),
+        ...(values.grossProfitMargin !== undefined && { grossProfitMargin: Number(values.grossProfitMargin) }),
         // 转换毛利率：从百分比数值转换为小数形式
-        grossProfitRate: values.grossProfitRate ? Number(values.grossProfitRate) / 100 : undefined,
+        ...(values.grossProfitRate !== undefined && { grossProfitRate: Number(values.grossProfitRate) / 100 }),
       };
       
+      console.log('4. 最终提交数据 formData:', JSON.stringify(formData, null, 2));
+      console.log('5. formData.name 详细信息:');
+      console.log('   - formData.name:', formData.name);
+      console.log('   - typeof formData.name:', typeof formData.name);
+      console.log('   - formData.name length:', formData.name?.length);
+      console.log('   - formData.name trimmed:', formData.name?.trim());
+      
+      // 验证必要字段
+      if (!formData.name || !formData.name.trim()) {
+        console.error('6. 错误：项目名称为空');
+        message.error('项目名称不能为空');
+        return;
+      }
+      
+      console.log('7. 准备调用 onSubmit 函数');
+      console.log('   - onSubmit 类型:', typeof onSubmit);
+      console.log('   - onSubmit 是否为函数:', typeof onSubmit === 'function');
+      
       if (typeof onSubmit !== 'function') {
+        console.error('8. 错误：onSubmit 不是函数');
         message.error('提交函数配置错误');
         return;
       }
       
+      console.log('9. 调用 onSubmit 函数...');
       await onSubmit(formData);
+      console.log('10. onSubmit 调用成功');
       
       // 重置表单
       form.resetFields();
+      console.log('11. 表单重置完成');
+      console.log('=== 表单提交结束 ===');
     } catch (error) {
+      console.error('表单提交过程中发生错误:', error);
       message.error(`提交失败: ${error instanceof Error ? error.message : '未知错误'}`);
     }
   };
@@ -139,47 +176,116 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                 name="name"
                 label="项目名称"
                 rules={[
-                  { required: true, message: '请输入项目名称' },
                   {
-                    validator: async (_, value) => {
-                      if (!value || !value.trim()) {
-                        return Promise.resolve();
+                    validator: (_, value) => {
+                      if (!value) {
+                        return Promise.reject(new Error('请输入项目名称'));
                       }
-
-                      try {
-                        const response = await fetch('/api/projects/check-name', {
-                          method: 'POST',
-                          headers: {
-                            'Content-Type': 'application/json',
-                          },
-                          body: JSON.stringify({
-                            name: value.trim(),
-                            excludeId: isEdit ? initialValues?.id : undefined,
-                          }),
-                        });
-
-                        if (!response.ok) {
-                          throw new Error('网络请求失败');
-                        }
-
-                        const data = await response.json();
-                        if (data.isDuplicate) {
-                          return Promise.reject(new Error(data.message));
-                        }
-                        return Promise.resolve();
-                      } catch (error) {
-                        // 网络错误时不阻止提交，只在控制台记录错误
-                        return Promise.resolve();
+                      if (!value.trim()) {
+                        return Promise.reject(new Error('项目名称不能为空格'));
                       }
-                    },
+                      return Promise.resolve();
+                    }
                   },
-                ]}
-              >                <Input
-              placeholder="请输入项目名称"
-              maxLength={40}
-              showCount
-              allowClear
-            />              </Form.Item>
+                  // 临时注释掉异步验证器以排查问题
+                  // {
+                  //   validator: async (_, value) => {
+                  //     // 只有当字段有值且不为空时才执行异步验证
+                  //     // 如果字段为空或只有空格，让前面的验证规则处理，这里直接跳过
+                  //     if (!value || !value.trim()) {
+                  //       return Promise.resolve();
+                  //     }
+
+                  //     // 创建带超时的fetch请求
+                  //     const fetchWithTimeout = async (url: string, options: RequestInit, timeout: number = 5000) => {
+                  //       const controller = new AbortController();
+                  //       const timeoutId = setTimeout(() => controller.abort(), timeout);
+                        
+                  //       try {
+                  //         const response = await fetch(url, {
+                  //           ...options,
+                  //           signal: controller.signal,
+                  //         });
+                  //         clearTimeout(timeoutId);
+                  //         return response;
+                  //       } catch (error) {
+                  //         clearTimeout(timeoutId);
+                  //         throw error;
+                  //       }
+                  //     };
+
+                  //     // 重试机制
+                  //     const maxRetries = 2;
+                  //     let lastError: Error | null = null;
+
+                  //     for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                  //       try {
+                  //         // 获取token用于认证
+                  //         const token = localStorage.getItem('token');
+                  //         const headers: Record<string, string> = {
+                  //           'Content-Type': 'application/json',
+                  //         };
+                          
+                  //         if (token) {
+                  //           headers.Authorization = `Bearer ${token}`;
+                  //         }
+
+                  //         const response = await fetchWithTimeout('/api/projects/check-name', {
+                  //           method: 'POST',
+                  //           headers,
+                  //           body: JSON.stringify({
+                  //             name: value.trim(),
+                  //             excludeId: isEdit ? initialValues?.id : undefined,
+                  //           }),
+                  //         }, 5000);
+
+                  //         if (!response.ok) {
+                  //           throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                  //         }
+
+                  //         const data = await response.json();
+                  //         if (data.isDuplicate) {
+                  //           return Promise.reject(new Error(data.message || '项目名称已存在'));
+                  //         }
+                  //         return Promise.resolve();
+                  //       } catch (error: any) {
+                  //         lastError = error;
+                          
+                  //         // 如果是最后一次尝试，处理错误
+                  //         if (attempt === maxRetries) {
+                  //           console.warn('项目名称验证失败:', error.message);
+                            
+                  //           // 区分不同类型的错误
+                  //           if (error.name === 'AbortError') {
+                  //             console.warn('项目名称验证超时，允许提交');
+                  //             return Promise.resolve(); // 超时时不阻止提交
+                  //           } else if (error.message.includes('HTTP 4')) {
+                  //             // 4xx错误可能是真正的验证错误，显示给用户
+                  //             return Promise.reject(new Error('项目名称验证失败，请稍后重试'));
+                  //           } else {
+                  //             // 网络错误等其他错误不阻止提交
+                  //             console.warn('网络错误，允许提交:', error.message);
+                  //             return Promise.resolve();
+                  //           }
+                  //         }
+                          
+                  //         // 重试前等待一小段时间
+                  //         await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
+                  //       }
+                  //     }
+
+                  //     // 理论上不会到达这里，但为了类型安全
+                  //     return Promise.resolve();
+                  //   },
+                  // },
+                ]}>
+                <Input
+                  placeholder="请输入项目名称"
+                  maxLength={40}
+                  showCount
+                  allowClear
+                />
+              </Form.Item>
             </Col>
             <Col span={12}>
               <Form.Item
@@ -590,7 +696,29 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
       layout="vertical"
       onFinish={handleSubmit}
       onFinishFailed={(errorInfo) => {
-        message.error('请检查表单填写是否正确');
+        console.log('=== 表单验证失败详情 ===');
+        console.log('完整错误信息:', errorInfo);
+        console.log('验证失败的字段:', errorInfo.errorFields);
+        
+        // 提取具体的错误信息
+        const failedFields = errorInfo.errorFields?.map(field => ({
+          field: field.name?.join('.') || '未知字段',
+          errors: field.errors || []
+        })) || [];
+        
+        console.log('失败字段详情:', failedFields);
+        
+        // 构建详细的错误提示
+        if (failedFields.length > 0) {
+          const firstError = failedFields[0];
+          const errorMessage = `表单提交失败 - ${firstError.field}: ${firstError.errors[0] || '验证失败'}`;
+          console.log('显示错误信息:', errorMessage);
+          message.error(errorMessage);
+        } else {
+          console.log('显示通用错误信息');
+          message.error('表单提交失败 - 请检查必填项');
+        }
+        console.log('========================');
       }}
       className="project-form"
     >
